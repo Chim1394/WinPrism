@@ -109,6 +109,7 @@ cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
+- 编译器版本固定在 `rust-toolchain.toml`（CI 用同一版本），避免新版本新增的检查规则让构建时好时坏。升级版本单独提 PR，并在本机先跑通上面两条命令。
 - 改了安全相关逻辑（第 3 节任意一条）必须带测试，测试名写清它守的是哪条规矩。
 - 改了 `rules/knowledge.tsv`：`cargo test` 里的格式校验必须通过，并按第 2 节自查措辞。
 - 改了 `crates/winprism-gui/ui/index.html` 或 `web_ui.rs` 里的脚本：提取 `<script>` 用 `node --check` 过一遍语法。
