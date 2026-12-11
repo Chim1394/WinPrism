@@ -10,7 +10,7 @@
 |---|---|---|
 | ![Welcome](docs/screenshots/01_welcome_light.png) | ![Results Light](docs/screenshots/02_results_light.png) | ![Results Dark](docs/screenshots/03_results_dark.png) |
 
-<sub>截图来自测试虚拟机里的早期版本，界面文字以当前版本为准。</sub>
+<sub>截图为 v0.1.2 正式发行包在测试虚拟机（Windows 11）中的实际运行画面，列表内容是该测试机上安装的软件。</sub>
 
 ---
 
