@@ -1,0 +1,10 @@
+# WinPrism 安装提醒守卫 · 自定义规则示例
+#
+# 用法：把本文件复制为同目录下的 guard.tsv（即 winprism-gui.exe 旁边的 rules\guard.tsv），
+# 按需修改后重新开启守卫即可生效。守卫只弹出提醒，不拦截、不删除任何文件。
+#
+# 每行 4 列，用 Tab 分隔：
+#   关键词（不区分大小写，匹配文件名或进程名）	显示名称	中文提醒	英文提醒
+# 以 # 开头的行是注释。下面两行是虚构的示例，请换成你自己想被提醒的内容。
+example-family-reminder	示例：自定义提醒	这是一条你自己添加的提醒：安装前请确认这是你想装的软件。	Custom reminder: please confirm this is the software you intend to install.
+example_trial_setup	示例：试用版安装包	这是一条你自己添加的提醒：请留意安装过程中的勾选项。	Custom reminder: review the checkboxes during setup.

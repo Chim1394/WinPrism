@@ -1,0 +1,28 @@
+{
+  "profiles": {
+    "win11": {
+      "vmName": "WinPrism-Win11",
+      "osType": "Windows11_64",
+      "memoryMB": 12288,
+      "cpus": 6,
+      "vramMB": 128,
+      "diskSizeMB": 81920,
+      "guestUser": "lab11",
+      "guestPass": "change-me",
+      "cleanSnapshot": "01_Clean",
+      "guestWorkDir": "C:\\WinPrismLab"
+    },
+    "win10": {
+      "vmName": "WinPrism-Win10",
+      "osType": "Windows10_64",
+      "memoryMB": 12288,
+      "cpus": 6,
+      "vramMB": 128,
+      "diskSizeMB": 81920,
+      "guestUser": "lab",
+      "guestPass": "change-me",
+      "cleanSnapshot": "01_Clean",
+      "guestWorkDir": "C:\\WinPrismLab"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+# Rust build artifacts
+/target
+**/*.rs.bk
+*.pdb
+
+# Local audit outputs & sensitive host reports
+/output/
+/reports/
+/backups/
+*.log
+.env
+.env.*
+
+# Local VM testing assets (images, disks, snapshots, installers)
+/vm/vm.config.json
+/vm/scripts/Fido.ps1
+/vm/images/
+/vm/machines/
+/vm/samples/
+/vm/output/
+*.iso
+*.img
+*.vmdk
+*.vmem
+*.vmsd
+*.vmsn
+*.vmss
+*.vmx
+*.vmxf
+*.nvram
+*.vhd
+*.vhdx
+*.ova
+*.ovf
+*.qcow2
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Maintainer-only VM QA scripts (machine-specific; not part of the project)
+/vm/local-qa/

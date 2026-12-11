@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schema.tauri.app/schema/capability",
+  "identifier": "default",
+  "description": "Default capability for WinPrism main window",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}

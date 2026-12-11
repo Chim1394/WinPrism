@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WinPrism</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --card-subtle: #fafafa;
+    --sep: rgba(0, 0, 0, 0.08);
+    --text: #1d1d1f;
+    --secondary: #6e6e73;
+    --tertiary: #86868b;
+    --blue: #007aff;
+    --blue-hover: #0062cc;
+    --green: #28a745;
+    --orange: #ff9500;
+    --red: #ff3b30;
+    --purple: #8e44ad;
+    --pill-bg: rgba(0, 0, 0, 0.05);
+    --sheet-overlay: rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1c1c1e;
+    --card: #2c2c2e;
+    --card-subtle: #242426;
+    --row-hover: #333336;
+    --sep: rgba(255, 255, 255, 0.09);
+    --text: #f5f5f7;
+    --secondary: #a1a1a6;
+    --tertiary: #8e8e93;
+    --blue: #0a84ff;
+    --blue-hover: #409cff;
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --red: #ff453a;
+    --purple: #bf5af2;
+    --pill-bg: rgba(255, 255, 255, 0.08);
+    --sheet-overlay: rgba(0, 0, 0, 0.55);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "HarmonyOS Sans SC", "DengXian", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+  }
+  /* Apple macOS System Settings Left Sidebar */
+  .sidebar {
+    width: 212px;
+    flex-shrink: 0;
+    background: var(--card);
+    border-right: 1px solid var(--sep);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 12px 14px;
+    user-select: none;
+  }
+  .sb-top { display: flex; flex-direction: column; gap: 10px; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px;
+    font-family: "Cascadia Code", "Cascadia Mono", "SF Mono", Consolas, monospace;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.03em;
+  }
+  .mode-wrap { padding: 0 6px 8px; border-bottom: 1px solid var(--sep); }
+  .sb-nav { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  .nav-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--secondary);
+    padding: 9px 11px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.14s, color 0.14s;
+  }
+  .nav-item:hover { background: var(--pill-bg); color: var(--text); }
+  .nav-item.active { background: rgba(0, 122, 255, 0.12); color: var(--blue); }
+  .sb-foot {
+    border-top: 1px solid var(--sep);
+    padding-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .sb-foot .ghost-btn { flex: 1; padding: 5px 6px; text-align: center; font-size: 11.5px; }
+  .main-scroll {
+    flex: 1;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .ghost-btn {
+    border: 1px solid var(--sep);
+    background: var(--card);
+    color: var(--text);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .ghost-btn:hover { opacity: 0.78; }
+  .tab-panel { display: none; flex: 1; flex-direction: column; }
+  .tab-panel.active { display: flex; }
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--sep);
+    border-radius: 16px;
+    padding: 22px;
+  }
+  .panel-card h2 { margin: 0 0 6px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .panel-card p { margin: 0 0 16px; font-size: 13.5px; color: var(--secondary); line-height: 1.65; }
+  .sfc-result-box {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--sep);
+    background: var(--card-subtle);
+    display: none;
+  }
+  .sfc-result-box.show { display: block; }
+  .why-note {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--tertiary);
+    line-height: 1.5;
+  }
+  /* Centered container */
+  .wrap {
+    width: 100%;
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 28px 26px 48px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Step 1: Ultra-clean Welcome Screen */
+  .welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 16px;
+  }
+  .welcome-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    background: var(--card);
+    border: 1px solid var(--sep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+  }
+  .welcome h1 { margin: 0 0 10px; font-size: 29px; font-weight: 700; letter-spacing: -0.03em; }
+  .welcome p { margin: 0 0 28px; font-size: 15px; color: var(--secondary); max-width: 440px; line-height: 1.6; }
+  .primary-btn {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .primary-btn:hover { background: var(--blue-hover); }
+  .primary-btn:active { transform: scale(0.98); }
+  .primary-btn:disabled { opacity: 0.55; cursor: default; }
+  .welcome-foot {
+    margin-top: 22px;
+    font-size: 12px;
+    color: var(--tertiary);
+  }
+
+  /* iOS Grouped List Style */
+  .summary-banner {
+    margin-bottom: 24px;
+  }
+  .summary-banner h2 { margin: 0 0 6px; font-size: 23px; font-weight: 700; letter-spacing: -0.03em; }
+  .summary-banner p { margin: 0; font-size: 13.5px; color: var(--secondary); line-height: 1.55; }
+
+  .sec-label {
+    font-family: "Cascadia Code", "Cascadia Mono", "SF Mono", Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0 14px 7px;
+    margin-top: 18px;
+  }
+  .ios-group {
+    background: var(--card);
+    border: 1px solid var(--sep);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .ios-row {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--sep);
+    transition: background 0.12s;
+  }
+  .ios-row:last-child { border-bottom: none; }
+  .ios-row.clickable { cursor: pointer; }
+  .ios-row.clickable:hover { background: var(--row-hover, var(--card-subtle)); }
+  .row-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .row-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .row-left > div { min-width: 0; flex: 1; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .dot-green { background: var(--green); }
+  .dot-orange { background: var(--orange); }
+  .dot-red { background: var(--red); }
+  .dot-purple { background: var(--purple); }
+  .dot-blue { background: var(--blue); }
+  .row-title { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; word-break: break-word; }
+  .row-sub { font-size: 12.5px; color: var(--secondary); margin-top: 4px; line-height: 1.55; overflow-wrap: anywhere; }
+  .leaf-box .row-main > div:first-child { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+  .act-btn { flex-shrink: 0; }
+  .row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .chevron { color: var(--tertiary); font-size: 14px; transition: transform 0.15s; }
+  .ios-row.open .chevron { transform: rotate(90deg); }
+
+  .tag {
+    font-family: "Cascadia Code", "Cascadia Mono", "SF Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--pill-bg);
+    color: var(--secondary);
+    white-space: nowrap;
+  }
+  .tag-red { background: rgba(255, 59, 48, 0.12); color: var(--red); font-weight: 600; }
+  .tag-orange { background: rgba(255, 149, 0, 0.12); color: var(--orange); font-weight: 600; }
+  .tag-green { background: rgba(40, 167, 69, 0.12); color: var(--green); font-weight: 600; }
+
+  .row-detail {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--sep);
+  }
+  .ios-row.open .row-detail { display: block; }
+
+  .leaf-box {
+    background: var(--card-subtle);
+    border: 1px solid var(--sep);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 8px;
+    font-size: 12.5px;
+  }
+  .mono {
+    font-family: "Cascadia Code", "Cascadia Mono", "SF Mono", Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.01em;
+    color: var(--secondary);
+    word-break: break-all;
+    margin-top: 4px;
+  }
+  .tip-note {
+    font-size: 12.5px;
+    color: var(--blue);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+  .act-btn {
+    border: 1px solid var(--sep);
+    background: var(--card);
+    color: var(--blue);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .act-btn:hover { background: var(--pill-bg); }
+  .act-btn.danger { color: var(--red); }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 26px;
+  }
+
+  /* iOS Sheet Confirmation Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: var(--sheet-overlay);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .modal-bg.show { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 480px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    background: var(--card);
+    border: 1px solid var(--sep);
+    border-radius: 18px;
+    padding: 22px 22px 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  }
+  .sheet h3 { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
+  .sheet p { margin: 0 0 12px; font-size: 13.5px; color: var(--secondary); line-height: 1.6; }
+  .cmd-preview {
+    background: var(--card-subtle);
+    border: 1px solid var(--sep);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--text);
+    word-break: break-all;
+    margin-bottom: 16px;
+  }
+  .guide-box {
+    background: rgba(0, 122, 255, 0.06);
+    border: 1px solid rgba(0, 122, 255, 0.18);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .guide-box strong { display: block; margin-bottom: 4px; color: var(--blue); }
+  .guide-box ul { margin: 0; padding-left: 18px; }
+  .guide-box li { margin-bottom: 3px; }
+  .sheet-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .post-uninstall-bar {
+    background: rgba(0, 122, 255, 0.08);
+    border: 1px solid rgba(0, 122, 255, 0.25);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .prog-wrap {
+    width: 100%;
+    max-width: 340px;
+    margin-top: 16px;
+    display: none;
+  }
+  .prog-wrap.show { display: block; }
+  .prog-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--pill-bg);
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--blue);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .prog-text {
+    margin-top: 7px;
+    font-family: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--secondary);
+    text-align: center;
+  }
+  .inline-prog {
+    background: var(--card);
+    border: 1px solid var(--sep);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .inline-prog.show { display: block; }
+  .about-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .backup-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .backup-opt:hover { background: var(--pill-bg); }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: var(--card);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    display: none;
+    z-index: 200;
+    max-width: 85vw;
+    text-align: center;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sb-top">
+      <div class="brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <polygon points="12,3 21,19 3,19" stroke="var(--blue)" stroke-width="2" fill="none"/>
+          <line x1="12" y1="3" x2="12" y2="19" stroke="var(--blue)" stroke-width="1.3" opacity="0.5"/>
+        </svg>
+        <span>WinPrism</span>
+      </div>
+      <div class="mode-wrap">
+        <button class="tag" id="adminTag" style="width:100%;border:none;cursor:pointer;padding:4px 8px;text-align:center;" onclick="handleModeClick()">只读模式 · 切管理员</button>
+      </div>
+      <nav class="sb-nav">
+        <button class="nav-item active" id="tabBtnAudit" onclick="switchTab('audit')"><span data-i18n="tabAudit">系统体检</span></button>
+        <button class="nav-item" id="tabBtnPrivacy" onclick="switchTab('privacy')"><span data-i18n="tabPrivacy">隐私审计</span></button>
+        <button class="nav-item" id="tabBtnInspect" onclick="switchTab('inspect')"><span data-i18n="tabInspect">文件透视</span></button>
+        <button class="nav-item" id="tabBtnGuard" onclick="switchTab('guard')"><span data-i18n="tabGuard">安装守卫</span><span class="tag" id="navGuardBadge">关</span></button>
+        <button class="nav-item" id="tabBtnSfc" onclick="switchTab('sfc')"><span data-i18n="tabSfc">系统校验</span></button>
+        <button class="nav-item" id="tabBtnBackups" onclick="switchTab('backups')"><span data-i18n="tabBackups">备份回滚</span><span class="tag" id="navBackupCount">0</span></button>
+      </nav>
+    </div>
+    <!-- Best-practice utility order: Theme -> Language -> About (always rightmost) -->
+    <div class="sb-foot">
+      <button class="ghost-btn" id="themeBtn" onclick="toggleTheme()">深色</button>
+      <button class="ghost-btn" id="langBtn" onclick="toggleLang()">EN</button>
+      <button class="ghost-btn" id="aboutBtn" onclick="openAboutSheet()">关于</button>
+    </div>
+  </aside>
+
+  <main class="main-scroll">
+  <div class="wrap">
+    <!-- Tab 1: System Audit -->
+    <div class="tab-panel active" id="panelAudit">
+      <div id="appRoot" style="display:flex;flex-direction:column;flex:1;">
+        <!-- Step 1: Welcome -->
+        <div class="welcome" id="stepWelcome">
+          <div class="welcome-icon">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+              <polygon points="12,2.5 21.5,19.5 2.5,19.5" stroke="var(--blue)" stroke-width="1.8" fill="rgba(0,122,255,0.08)"/>
+              <line x1="12" y1="2.5" x2="12" y2="19.5" stroke="var(--blue)" stroke-width="1.2" opacity="0.6"/>
+            </svg>
+          </div>
+          <h1 data-i18n="wTitle">看清谁动了你的电脑</h1>
+          <p data-i18n="wDesc">只读扫描开机自启、后台服务、内核驱动与系统关键设置。体检全程不联网，不打分；未开启守卫时关闭窗口即完全退出。</p>
+          <button class="primary-btn" id="startBtn" onclick="startAudit()" data-i18n="wBtn">开始体检</button>
+          <div class="prog-wrap" id="welcomeProg">
+            <div class="prog-track"><div class="prog-fill" id="welcomeProgFill"></div></div>
+            <div class="prog-text" id="welcomeProgText">0%</div>
+          </div>
+          <div class="welcome-foot" data-i18n="wFoot">自动保护声卡/显卡驱动、网银 U 盾与你的自定义联网规则</div>
+          <div class="mono" id="welcomeOsTag" style="margin-top:8px;opacity:0.75;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Deep Camera & Mic Privacy Audit -->
+    <div class="tab-panel" id="panelPrivacy">
+      <div class="panel-card">
+        <h2 id="privTitle">摄像头与麦克风深度隐私审计</h2>
+        <p id="privDesc">纯只读穿透检查 4 层系统证据：<code>ConsentStore</code> 实时调用与静默预授权异常、DirectShow 虚拟摄像头滤镜、<code>camsvc / FrameServer</code> 隐私内核服务状态，支持一键导出含 SHA-256 与精确时间戳的留证文件。</p>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button class="primary-btn" id="privScanBtn" onclick="runPrivacyAuditUi()">开始隐私审计</button>
+          <button class="ghost-btn" style="padding:10px 16px;" id="privExportBtn" onclick="exportPrivacyEvidenceUi()">导出桌面留证报告 (.json)</button>
+        </div>
+        <div id="privResultContainer" style="margin-top:18px;"></div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Offline Single-File Static Inspector -->
+    <div class="tab-panel" id="panelInspect">
+      <div class="panel-card">
+        <h2 id="inspTitle">单文件离线静态透视</h2>
+        <p id="inspDesc">离线只读解析任意 <code>.exe / .dll / .msi</code>（不会运行该文件）：由 Windows 本机验证数字签名，计算 SHA-256 与压缩度，并列出进程注入、键盘钩子、联网等 API 名称线索。结果只是静态特征参考，不是杀毒结论。支持点击选择或<strong>直接拖入文件</strong>。</p>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button class="primary-btn" id="inspPickBtn" onclick="pickAndInspectFile()">选择文件进行透视</button>
+          <span class="tag" id="inspDropHint">支持直接拖入 .exe / .dll / .msi</span>
+        </div>
+        <div id="inspResultContainer" style="margin-top:18px;"></div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Opt-In Lightweight Family Guard -->
+    <div class="tab-panel" id="panelGuard">
+      <div class="panel-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+          <h2 id="guardTitle" style="margin:0;">安装提醒轻量守卫</h2>
+          <button class="primary-btn" id="guardToggleBtn" style="padding:8px 18px;font-size:13px;" onclick="toggleGuardMode()">开启轻守卫</button>
+        </div>
+        <p id="guardDesc"><strong>默认完全关闭</strong>。开启后会在任务栏右下角显示托盘图标，此时点窗口 <code>×</code> 是最小化到托盘继续运行；关闭守卫后托盘图标消失，点 <code>×</code> 即完全退出。守卫只在用户态查看下载目录、桌面与新进程：发现“下载器式”安装程序，或文件名命中你在 <code>rules\guard.tsv</code> 里自己添加的关键词时弹出提醒。它不拦截、不删除任何文件，装不装由你决定。</p>
+        <div id="guardStatusBox" class="leaf-box" style="margin-top:10px;">当前状态：已关闭（关闭窗口即完全退出）</div>
+        <div id="guardAlertsContainer" style="margin-top:16px;"></div>
+      </div>
+    </div>
+
+    <!-- Tab 5: Dedicated Windows Core File Verification (SFC) -->
+    <div class="tab-panel" id="panelSfc">
+      <div class="panel-card">
+        <h2 id="sfcPageTitle">Windows 系统核心文件校验</h2>
+        <p id="sfcPageDesc">调用微软官方只读命令 <code>sfc /verifyonly</code>，检查 Windows 操作系统自带的核心文件是否被软件篡改或损坏（绝不触碰你的个人照片、文档与软件数据）。</p>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button class="primary-btn" id="sfcRunBtn" onclick="startSfcFromTab()">开始原版文件校验</button>
+          <span class="tag" id="sfcAdminHint">需要管理员权限</span>
+        </div>
+        <div class="prog-wrap" id="sfcProg" style="max-width:100%;">
+          <div class="prog-track"><div class="prog-fill" id="sfcProgFill"></div></div>
+          <div class="prog-text" id="sfcProgText" style="text-align:left;">0%</div>
+        </div>
+        <div class="sfc-result-box" id="sfcResultBox"></div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Dedicated Backups & Rollback -->
+    <div class="tab-panel" id="panelBackups">
+      <div class="panel-card">
+        <h2 id="bkPageTitle">历史备份与一键回滚</h2>
+        <p id="bkPageDesc">WinPrism 每次执行服务禁用或系统修复前，都会自动在 <code>%LOCALAPPDATA%\WinPrism\backups</code> 导出原生 <code>.reg</code> 注册表备份。你可以在这里随时选中任意一次操作精确回滚。</p>
+        <div id="backupsListContainer"></div>
+      </div>
+    </div>
+  </div>
+  </main>
+
+  <!-- Step 3: Surgical Confirmation Sheet -->
+  <div class="modal-bg" id="sheetBg" onclick="if(event.target===this) closeSheet()">
+    <div class="sheet">
+      <h3 id="sheetTitle">确认单项操作</h3>
+      <p id="sheetDesc"></p>
+      <div id="sheetGuide" style="display:none;"></div>
+      <div class="cmd-preview" id="sheetCmd"></div>
+      <div class="sheet-actions">
+        <button class="ghost-btn" id="sheetCancelBtn" style="padding:7px 16px;" onclick="closeSheet()" data-i18n="cancel">取消</button>
+        <button class="ghost-btn" style="padding:7px 14px;display:none;" id="sheetAltBtn"></button>
+        <button class="primary-btn" style="padding:7px 18px;font-size:13px;" id="sheetConfirmBtn" data-i18n="confirm">确认执行</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+const invoke = (cmd, args = {}) => window.__TAURI__.core.invoke(cmd, args);
+const listen = (ev, cb) => window.__TAURI__.event.listen(ev, cb);
+
+let lang = (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
+let dark = false;
+let isAdminEnv = false;
+let osVersionEnv = "";
+let appVersionEnv = "0.1.0";
+let state = null;
+let pendingAction = null;
+let pendingRemnantCheckApp = null;
+
+const L = {
+  zh: {
+    wTitle: "看清谁动了你的电脑",
+    wDesc: "只读扫描开机自启、后台服务、内核驱动与系统关键设置。体检全程不联网，不打分；未开启守卫时关闭窗口即完全退出。",
+    wBtn: "开始体检",
+    wScanning: "正在只读体检中...",
+    wFoot: "自动保护声卡/显卡驱动、网银 U 盾与你的自定义联网规则",
+    adminYes: "管理员模式",
+    adminNo: "只读模式 · 切管理员",
+    themeDark: "深色",
+    themeLight: "浅色",
+    about: "关于",
+    tabAudit: "系统体检",
+    tabPrivacy: "隐私审计",
+    tabInspect: "文件透视",
+    tabGuard: "安装守卫",
+    tabSfc: "系统校验",
+    tabBackups: "备份回滚",
+    cancel: "取消",
+    confirm: "确认执行",
+    secHealth: "系统核心健康检查",
+    secBg: "可按需关注的后台软件",
+    secProtected: "已为你自动保护（默认折叠）",
+    allHealthy: "10 项系统核心能力全部正常",
+    allHealthySub: "SMTC 音频、更新、Defender、桌面入口、屏保、代理与安全模式均未发现异常",
+    protectedTitle: (n) => `已自动保护 ${n} 项重要驱动与自定义网络规则`,
+    protectedSub: "含声卡/显卡驱动、银行 U 盾控件及你配置的 hosts/防火墙规则，默认不触碰",
+    rescan: "重新体检",
+    verifyOs: "系统原版文件完整性校验 (SFC)",
+    backupsBtn: (n) => `历史备份与回滚 (${n})`,
+    disableSvc: "仅禁用此服务",
+    fixItem: "仅修复此项",
+    uninstallHelper: "安全卸载助手",
+    silentUninstallBtn: "静默卸载（跳过弹窗）",
+    normalUninstallBtn: "打开原版卸载器",
+    moreFolded: (n) => `... 其余 ${n} 项同类记录已折叠`,
+    cat: {
+      KernelDriver: "内核驱动",
+      Startup: "开机自启",
+      Service: "后台服务",
+      ScheduledTask: "计划任务",
+      ContextMenu: "右键菜单",
+      FileAssociation: "文件关联",
+      HostsRule: "Hosts 规则",
+      FirewallRule: "防火墙规则"
+    },
+    st: {
+      Active: "运行中",
+      EnabledIdle: "已启用",
+      Disabled: "已禁用",
+      DeadRemnant: "死残留",
+      PolicyRule: "生效策略"
+    }
+  },
+  en: {
+    wTitle: "See What Changed Your Windows",
+    wDesc: "Read-only audit of startups, services, Ring 0 kernel drivers, file associations, and OS tampering. The audit never uses the network. Closing the window exits completely unless you turned Guard on.",
+    wBtn: "Start Audit",
+    wScanning: "Auditing in read-only mode...",
+    wFoot: "Automatically protects hardware drivers, security plugins & your custom network rules",
+    adminYes: "Administrator",
+    adminNo: "Read-Only · Elevate",
+    themeDark: "Dark",
+    themeLight: "Light",
+    about: "About",
+    tabAudit: "System Audit",
+    tabPrivacy: "Privacy Audit",
+    tabInspect: "File Inspector",
+    tabGuard: "Family Guard",
+    tabSfc: "Windows Files",
+    tabBackups: "Backups",
+    cancel: "Cancel",
+    confirm: "Confirm",
+    secHealth: "Core System Integrity",
+    secBg: "Background Software (Optional Review)",
+    secProtected: "Automatically Protected (Folded)",
+    allHealthy: "All 10 core Windows capabilities are healthy",
+    allHealthySub: "SMTC/Audio, Update, Defender, Shell, Screensaver, Proxy & SafeBoot look clean",
+    protectedTitle: (n) => `${n} drivers & custom network rules protected`,
+    protectedSub: "Hardware drivers, security plugins, and your hosts/firewall policies stay untouched",
+    rescan: "Rescan",
+    verifyOs: "Read-Only OS File Check (SFC)",
+    backupsBtn: (n) => `Backups & Rollback (${n})`,
+    disableSvc: "Disable Service",
+    fixItem: "Fix This Item",
+    uninstallHelper: "Uninstall Helper",
+    silentUninstallBtn: "Silent Uninstall (No Prompts)",
+    normalUninstallBtn: "Open Official Uninstaller",
+    moreFolded: (n) => `... ${n} more item(s) folded`,
+    cat: {
+      KernelDriver: "Kernel Driver",
+      Startup: "Startup",
+      Service: "Service",
+      ScheduledTask: "Scheduled Task",
+      ContextMenu: "Context Menu",
+      FileAssociation: "File Assoc",
+      HostsRule: "Hosts Rule",
+      FirewallRule: "Firewall"
+    },
+    st: {
+      Active: "Running",
+      EnabledIdle: "Enabled",
+      Disabled: "Disabled",
+      DeadRemnant: "Dead Remnant",
+      PolicyRule: "Active Policy"
+    }
+  }
+};
+
+function t(k) { return L[lang][k]; }
+function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 4200);
+}
+
+function toggleTheme() {
+  dark = !dark;
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  document.getElementById("themeBtn").textContent = dark ? t("themeLight") : t("themeDark");
+}
+
+function updateAdminTag() {
+  const tag = document.getElementById("adminTag");
+  if (!tag) return;
+  tag.textContent = isAdminEnv ? t("adminYes") : t("adminNo");
+  tag.className = isAdminEnv ? "tag tag-green" : "tag";
+  tag.style.cursor = isAdminEnv ? "default" : "pointer";
+  tag.title = isAdminEnv
+    ? (lang === "zh" ? "当前为管理员模式：可执行单项服务禁用、修复与回滚" : "Administrator mode: surgical service actions & rollback enabled")
+    : (lang === "zh" ? "点击通过 Windows 官方 UAC 切换为管理员模式（执行禁用服务、修复或回滚时需要）" : "Click to elevate via official Windows UAC when you need to disable services or rollback");
+}
+
+function handleModeClick() {
+  if (isAdminEnv) {
+    toast(lang === "zh" ? "当前已是管理员模式，可执行单项修复、禁用与回滚。" : "Already running in Administrator mode.");
+    return;
+  }
+  openSheet(
+    lang === "zh" ? "切换为管理员模式" : "Switch to Administrator Mode",
+    lang === "zh"
+      ? "WinPrism 默认以纯只读模式运行（绝不改动系统）。仅当你需要执行「禁用后台服务 / 单项修复 / 备份回滚 / SFC 预检」时，才需要通过 Windows 官方 UAC 授权切换为管理员模式。"
+      : "WinPrism defaults to Read-Only mode. Elevate via official Windows UAC only when you want to disable a service, fix a setting, or rollback a backup.",
+    "ShellExecuteW(\"runas\", winprism-gui.exe)",
+    async () => {
+      try {
+        await invoke("relaunch_as_admin", { tab: activeTab });
+      } catch (e) {
+        toast(String(e));
+      }
+    },
+    { confirmLabel: lang === "zh" ? "立即提权重启" : "Elevate & Relaunch" }
+  );
+}
+
+let activeTab = "audit";
+let envBackups = [];
+
+let guardEnabled = false;
+let guardAlerts = [];
+
+function switchTab(tab) {
+  activeTab = tab;
+  ["audit", "privacy", "inspect", "guard", "sfc", "backups"].forEach(k => {
+    const cap = k.charAt(0).toUpperCase() + k.slice(1);
+    const btn = document.getElementById("tabBtn" + cap);
+    const pnl = document.getElementById("panel" + cap);
+    if (btn) btn.classList.toggle("active", k === tab);
+    if (pnl) pnl.classList.toggle("active", k === tab);
+  });
+  const scroller = document.querySelector(".main-scroll");
+  if (scroller) scroller.scrollTop = 0;
+  if (tab === "backups") renderBackupsTab();
+  if (tab === "sfc") updateSfcTabText();
+  if (tab === "privacy") updatePrivacyTabText();
+  if (tab === "inspect") updateInspectTabText();
+  if (tab === "guard") updateGuardTabText();
+}
+
+function updatePrivacyTabText() {
+  document.getElementById("privTitle").textContent = lang === "zh" ? "摄像头与麦克风深度隐私审计" : "Deep Camera & Microphone Privacy Audit";
+  document.getElementById("privDesc").innerHTML = lang === "zh"
+    ? "纯只读穿透检查 4 层系统证据：实时硬件调用与静默预授权异常、第三方虚拟摄像头滤镜、隐私核心服务（<code>camsvc / FrameServer</code>）健康度，支持一键导出带 SHA-256 与时间戳的桌面留证文件。"
+    : "Read-only 4-layer privacy audit: live camera/mic access & stealth consent anomalies, DirectShow virtual cameras, and <code>camsvc / FrameServer</code> health — with 1-click SHA-256 evidence JSON export.";
+  document.getElementById("privScanBtn").textContent = lang === "zh" ? "开始隐私审计" : "Run Privacy Audit";
+  document.getElementById("privExportBtn").textContent = lang === "zh" ? "导出桌面留证报告 (.json)" : "Export Evidence JSON";
+}
+
+function updateInspectTabText() {
+  document.getElementById("inspTitle").textContent = lang === "zh" ? "单文件离线静态透视" : "Offline Static File Inspector";
+  document.getElementById("inspDesc").innerHTML = lang === "zh"
+    ? "离线只读解析任意 <code>.exe / .dll / .msi</code>（不会运行该文件）：由 Windows 本机验证数字签名，计算 SHA-256 与压缩度，并列出进程注入、键盘钩子、联网等 API 名称线索。结果只是静态特征参考，不是杀毒结论。支持点击选择或<strong>直接拖入文件</strong>。"
+    : "Offline static inspection of any <code>.exe / .dll / .msi</code> (never executed): Windows-verified Authenticode signature, SHA-256, packing entropy, and API-name clues. A static reference, not an antivirus verdict. Click to pick or <strong>drag & drop a file</strong>.";
+  document.getElementById("inspPickBtn").textContent = lang === "zh" ? "选择文件进行透视" : "Choose File to Inspect";
+  const dh = document.getElementById("inspDropHint");
+  if (dh) dh.textContent = lang === "zh" ? "支持直接拖入 .exe / .dll / .msi" : "Drag & drop .exe / .dll / .msi here";
+}
+
+function updateGuardTabText() {
+  document.getElementById("guardTitle").textContent = lang === "zh" ? "安装提醒轻量守卫" : "Opt-In Family Guard";
+  document.getElementById("guardDesc").innerHTML = lang === "zh"
+    ? "<strong>默认完全关闭</strong>。开启后会在任务栏右下角显示托盘图标，此时点窗口 <code>×</code> 是最小化到托盘继续运行；关闭守卫后托盘图标消失，点 <code>×</code> 即完全退出。守卫只在用户态查看下载目录、桌面与新进程：发现“下载器式”安装程序，或文件名命中你在 <code>rules\\guard.tsv</code> 里自己添加的关键词时弹出提醒。它不拦截、不删除任何文件，装不装由你决定。"
+    : "<strong>OFF by default (zero daemon)</strong>. When enabled, shows a System Tray icon and closing the window minimizes to tray. Turning Guard OFF removes the tray icon so closing exits cleanly. User-mode only: it reminds you when a downloader-style installer, or a file name matching a keyword you added in <code>rules\\guard.tsv</code>, appears. It never blocks or deletes anything.";
+  const btn = document.getElementById("guardToggleBtn");
+  btn.textContent = guardEnabled
+    ? (lang === "zh" ? "关闭轻守卫" : "Turn Off Guard")
+    : (lang === "zh" ? "开启轻守卫" : "Enable Guard");
+  const badge = document.getElementById("navGuardBadge");
+  if (badge) {
+    badge.textContent = guardEnabled ? (lang === "zh" ? "开" : "ON") : (lang === "zh" ? "关" : "OFF");
+    badge.className = guardEnabled ? "tag tag-green" : "tag";
+  }
+  const st = document.getElementById("guardStatusBox");
+  if (st) {
+    st.textContent = guardEnabled
+      ? (lang === "zh" ? "当前状态：🛡️ 轻守卫运行中（右下角已显示托盘图标；点 × 将最小化进托盘继续值守，右键托盘可彻底退出）" : "Status: 🛡️ Guard active (System Tray icon active; closing window minimizes to tray)")
+      : (lang === "zh" ? "当前状态：已关闭（无托盘图标，关闭窗口即完全退出）" : "Status: OFF (no tray icon; closing window exits cleanly)");
+  }
+}
+
+async function runPrivacyAuditUi() {
+  const btn = document.getElementById("privScanBtn");
+  btn.disabled = true;
+  btn.textContent = lang === "zh" ? "审计中..." : "Auditing...";
+  try {
+    const raw = await invoke("run_privacy_audit_cmd");
+    const rep = JSON.parse(raw);
+    const box = document.getElementById("privResultContainer");
+    const camPol = rep.webcam_global_policy === "Allow" ? (lang === "zh" ? "允许访问" : "Allowed") : rep.webcam_global_policy;
+    const micPol = rep.mic_global_policy === "Allow" ? (lang === "zh" ? "允许访问" : "Allowed") : rep.mic_global_policy;
+    let html = `<div class="ios-group" style="margin-bottom:14px;">
+      <div class="ios-row"><div class="row-main"><div><strong>${lang === "zh" ? "实时调用监控" : "Live Hardware Access"}</strong><div class="row-sub">${lang === "zh" ? `摄像头全局策略：${camPol} · 麦克风全局策略：${micPol} · camsvc：${rep.camsvc_healthy ? "正常" : "异常"} · FrameServer：${rep.frameserver_healthy ? "正常" : "异常"}` : `Webcam: ${camPol} · Mic: ${micPol} · camsvc: ${rep.camsvc_healthy ? "OK" : "Warn"}`}</div></div><span class="tag ${rep.active_now_count > 0 ? "tag-red" : "tag-green"}">${rep.active_now_count > 0 ? (lang === "zh" ? "正在调用 " + rep.active_now_count : "ACTIVE: " + rep.active_now_count) : (lang === "zh" ? "当前无调用" : "Idle")}</span></div></div>
+    </div>`;
+
+    if (rep.virtual_cameras && rep.virtual_cameras.length) {
+      html += `<div class="sec-label">${lang === "zh" ? `DirectShow 视频采集 / 虚拟摄像头滤镜 (${rep.virtual_cameras.length})` : `DirectShow Capture / Virtual Cameras (${rep.virtual_cameras.length})`}</div><div class="ios-group" style="margin-bottom:14px;">`
+        + rep.virtual_cameras.map(v => `<div class="ios-row"><div><strong>${esc(v.friendly_name)}</strong> <span class="tag">${esc(v.signer || (lang === "zh" ? "无签名" : "Unsigned"))}</span></div>${v.dll_path ? `<div class="mono">${esc(v.dll_path)}</div>` : ""}</div>`).join("")
+        + `</div>`;
+    }
+
+    html += `<div class="sec-label">${lang === "zh" ? `最近摄像头与麦克风访问记录 (${rep.entries.length})` : `Recent Camera & Mic Access (${rep.entries.length})`}</div>`;
+    if (!rep.entries.length) {
+      html += `<div class="leaf-box">${lang === "zh" ? "未发现桌面程序调用摄像头或麦克风的记录。" : "No desktop camera/mic access records found."}</div>`;
+    } else {
+      html += `<div class="ios-group">` + rep.entries.slice(0, 30).map(e => `
+        <div class="ios-row">
+          <div class="row-main">
+            <div><strong>${e.device === "webcam" ? "📷" : "🎙️"} ${esc(e.app_name)}</strong> ${e.is_active_now ? `<span class="tag tag-red">${lang === "zh" ? "正在调用中" : "LIVE NOW"}</span>` : ""}</div>
+            <span class="tag">${esc(e.last_used_utc)}</span>
+          </div>
+          <div class="row-sub">${lang === "zh" ? "签名：" : "Signer: "}${esc(e.signer || (lang === "zh" ? "未读取到签名" : "Unsigned"))}</div>
+          ${e.exe_path ? `<div class="mono">${esc(e.exe_path)}</div>` : ""}
+          ${e.suspicious_note ? `<div class="why-note" style="color:var(--orange);">⚠️ ${esc(e.suspicious_note)}</div>` : ""}
+        </div>
+      `).join("") + `</div>`;
+    }
+    box.innerHTML = html;
+  } catch (e) {
+    toast(String(e));
+  } finally {
+    btn.disabled = false;
+    updatePrivacyTabText();
+  }
+}
+
+async function exportPrivacyEvidenceUi() {
+  try {
+    const r = await invoke("export_privacy_evidence_cmd");
+    toast(r.message);
+  } catch (e) {
+    toast(String(e));
+  }
+}
+
+async function inspectPathDirect(path) {
+  if (!path) return;
+  const btn = document.getElementById("inspPickBtn");
+  btn.disabled = true;
+  btn.textContent = lang === "zh" ? "正在离线静态透视..." : "Inspecting...";
+  try {
+    const raw = await invoke("inspect_file_cmd", { path });
+    const rep = JSON.parse(raw);
+    const pillCls = rep.risk_level === "high" ? "tag-red" : (rep.risk_level === "low" ? "tag-green" : "tag-orange");
+    const riskTxt = rep.risk_level === "high"
+      ? (lang === "zh" ? "需要谨慎" : "Caution")
+      : (rep.risk_level === "low" ? (lang === "zh" ? "签名已验证 · 未见高危特征" : "Verified signature · no high-risk traits") : (lang === "zh" ? "需留意特征" : "Notice"));
+    const sevLabel = (s) => s === "high" ? (lang === "zh" ? "重点线索" : "high") : (s === "medium" ? (lang === "zh" ? "常规/中度" : "medium") : (lang === "zh" ? "特征参考" : "info"));
+    const hitsHtml = (rep.hits && rep.hits.length)
+      ? rep.hits.map(h => `<div class="leaf-box"><div><strong>${esc(lang === "zh" ? h.category_zh : h.category_en)}</strong> <span class="tag ${h.severity === "high" ? "tag-red" : ""}">${esc(sevLabel(h.severity))}</span></div><div class="mono">${esc(h.matched_tokens.join(", "))}</div></div>`).join("")
+      : `<div class="leaf-box">${lang === "zh" ? "未命中进程注入、凭据读取或持久化类 API 名称。" : "No injection, credential-access, or persistence API names matched."}</div>`;
+    const metaLine = lang === "zh"
+      ? `数字签名：${rep.signer ? (rep.signature_verified ? rep.signer + "（已由 Windows 验证）" : rep.signer + "（仅为文件自称，未通过 Windows 验证）") : "无内嵌签名"} · 加壳/压缩度(熵值)：${rep.overall_entropy}${rep.is_packed_likely ? "（疑似加壳/压缩）" : "（正常）"} · 大小：${(rep.size_bytes / 1024).toFixed(1)} KB`
+      : `Signer: ${rep.signer ? (rep.signature_verified ? rep.signer + " (verified by Windows)" : rep.signer + " (claimed only, NOT verified)") : "No embedded signature"} · Entropy: ${rep.overall_entropy}${rep.is_packed_likely ? " (Packed)" : " (Normal)"} · Size: ${(rep.size_bytes / 1024).toFixed(1)} KB`;
+    document.getElementById("inspResultContainer").innerHTML = `
+      <div class="ios-group"><div class="ios-row">
+        <div class="row-main"><div class="row-left"><strong>${esc(rep.file_name)}</strong></div><div style="display:flex;gap:6px;"><span class="tag">${esc(rep.arch)}</span><span class="tag ${pillCls}">${riskTxt}</span></div></div>
+        <div class="row-sub" style="color:var(--text);margin-top:8px;">${esc(lang === "zh" ? rep.verdict_zh : rep.verdict_en)}</div>
+        <div class="mono" style="margin-top:8px;">${esc(metaLine)}</div>
+        <div class="mono">SHA-256: ${esc(rep.sha256)}</div>
+        ${hitsHtml}
+      </div></div>`;
+  } catch (e) {
+    toast(String(e));
+  } finally {
+    btn.disabled = false;
+    updateInspectTabText();
+  }
+}
+
+async function pickAndInspectFile() {
+  try {
+    const picked = await invoke("pick_file_dialog");
+    if (picked) await inspectPathDirect(picked);
+  } catch (e) {
+    toast(String(e));
+  }
+}
+
+async function toggleGuardMode() {
+  try {
+    guardEnabled = await invoke("set_guard_enabled", { enabled: !guardEnabled });
+    updateGuardTabText();
+    toast(guardEnabled
+      ? (lang === "zh" ? "已开启安装提醒守卫（纯用户态，不装驱动；关闭守卫前会驻留托盘）。" : "Family Guard enabled (user-mode, zero drivers).")
+      : (lang === "zh" ? "已关闭轻守卫，后台巡检线程已释放。" : "Family Guard turned off."));
+  } catch (e) {
+    toast(String(e));
+  }
+}
+
+function renderGuardAlerts() {
+  const box = document.getElementById("guardAlertsContainer");
+  if (!box) return;
+  if (!guardAlerts.length) {
+    box.innerHTML = "";
+    return;
+  }
+  box.innerHTML = `<div class="sec-label">${lang === "zh" ? `守卫提醒 (${guardAlerts.length})` : `Guard Alerts (${guardAlerts.length})`}</div><div class="ios-group">`
+    + guardAlerts.map((a, idx) => `
+      <div class="ios-row">
+        <div class="row-main">
+          <div><strong>🛡️ ${esc(a.matched_rule)}</strong> <span class="tag tag-orange">${esc(a.name)}</span></div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            ${a.file_path ? `<button class="act-btn" onclick="inspectFromGuardAlert(${idx})">${lang === "zh" ? "透视此文件" : "Inspect"}</button>` : ""}
+            ${a.pid ? `<button class="act-btn danger" onclick="terminateGuardAlert(${idx})">${lang === "zh" ? "中止进程" : "Terminate"}</button>` : ""}
+            <button class="act-btn" onclick="ignoreGuardAlert(${idx})">${lang === "zh" ? "本次放行" : "Allow"}</button>
+          </div>
+        </div>
+        <div class="row-sub" style="color:var(--text);">${esc(lang === "zh" ? a.reason_zh : a.reason_en)}</div>
+        ${a.file_path ? `<div class="mono">${esc(a.file_path)}</div>` : ""}
+      </div>
+    `).join("") + `</div>`;
+}
+
+async function inspectFromGuardAlert(idx) {
+  const a = guardAlerts[idx];
+  if (!a || !a.file_path) return;
+  switchTab("inspect");
+  await inspectPathDirect(a.file_path);
+}
+
+async function terminateGuardAlert(idx) {
+  const a = guardAlerts[idx];
+  if (!a || !a.pid) return;
+  try {
+    const r = await invoke("guard_terminate_pid", { pid: a.pid, expectedName: a.name });
+    toast(r.message);
+    if (r.ok) {
+      guardAlerts.splice(idx, 1);
+      renderGuardAlerts();
+    }
+  } catch (e) { toast(String(e)); }
+}
+
+async function ignoreGuardAlert(idx) {
+  const a = guardAlerts[idx];
+  if (!a) return;
+  try {
+    await invoke("guard_ignore_id", { id: a.id });
+    guardAlerts.splice(idx, 1);
+    renderGuardAlerts();
+  } catch (e) { toast(String(e)); }
+}
+
+function updateSfcTabText() {
+  document.getElementById("sfcPageTitle").textContent = lang === "zh" ? "Windows 系统核心文件校验" : "Windows Core System File Check";
+  document.getElementById("sfcPageDesc").innerHTML = lang === "zh"
+    ? "调用微软官方只读命令 <code>sfc /verifyonly</code>，检查 Windows 操作系统自带的核心文件是否被软件篡改或损坏（绝不触碰你的个人照片、文档与软件数据）。"
+    : "Runs official read-only Microsoft <code>sfc /verifyonly</code> to check Windows OS core files (never touches your personal photos or documents).";
+  const btn = document.getElementById("sfcRunBtn");
+  if (!isSfcRunning) {
+    btn.textContent = lang === "zh"
+      ? (isAdminEnv ? "开始系统文件校验" : "授权管理员并开始校验")
+      : (isAdminEnv ? "Run System File Check" : "Elevate & Verify");
+  } else {
+    btn.textContent = lang === "zh" ? "校验进行中..." : "Verifying...";
+  }
+  const hint = document.getElementById("sfcAdminHint");
+  hint.textContent = isAdminEnv
+    ? (lang === "zh" ? "已具备管理员权限 · 可直接执行" : "Administrator ready")
+    : (lang === "zh" ? "需通过 Windows UAC 提权执行" : "Requires Windows UAC elevation");
+  hint.className = isAdminEnv ? "tag tag-green" : "tag";
+}
+
+function renderBackupsTab() {
+  document.getElementById("bkPageTitle").textContent = lang === "zh" ? "历史备份与一键回滚" : "Backups & One-Click Rollback";
+  document.getElementById("bkPageDesc").innerHTML = lang === "zh"
+    ? "WinPrism 每次执行服务禁用或系统修复前，都会自动在 <code>%LOCALAPPDATA%\\WinPrism\\backups</code> 导出原生 <code>.reg</code> 注册表备份。你可以在这里随时选中任意一次操作精确回滚。"
+    : "Before every modification, WinPrism exports native <code>.reg</code> backups under <code>%LOCALAPPDATA%\\WinPrism\\backups</code>. Restore any session below.";
+  const list = (state && state.backups) ? state.backups : envBackups;
+  const cntEl = document.getElementById("navBackupCount");
+  if (cntEl) cntEl.textContent = String((list && list.length) || 0);
+  const box = document.getElementById("backupsListContainer");
+  if (!list || !list.length) {
+    box.innerHTML = `<div class="leaf-box">${lang === "zh" ? "暂无历史备份（WinPrism 尚未对你的系统做过任何修改）。" : "No backups yet — WinPrism has not modified your system."}</div>`;
+    return;
+  }
+  box.innerHTML = `<div class="ios-group">` + list.map((b, i) => `
+    <div class="ios-row">
+      <div class="row-main">
+        <div class="row-left">
+          <span class="dot dot-blue"></span>
+          <div>
+            <div class="row-title">${esc(b.action || b.name)}</div>
+            <div class="mono">${esc(b.path)}</div>
+          </div>
+        </div>
+        <button class="act-btn" onclick="confirmRollbackByIndex(${i})">${lang === "zh" ? "回滚此备份" : "Rollback"}</button>
+      </div>
+    </div>
+  `).join("") + `</div>`;
+}
+
+function confirmRollbackByIndex(idx) {
+  const list = (state && state.backups) ? state.backups : envBackups;
+  const b = list[idx];
+  if (!b) return;
+  openSheet(
+    lang === "zh" ? `回滚备份：${b.action || b.name}` : `Rollback: ${b.action || b.name}`,
+    lang === "zh" ? "将把该备份目录中的 .reg 文件重新导回注册表，精确恢复修改前的原始状态。" : "Imports .reg backups from this session to restore exact prior state.",
+    `reg import ${b.path}\\*.reg`,
+    async () => {
+      try {
+        const r = await invoke("rollback_session", { dir: b.path });
+        toast(r.message);
+        if (r.ok) {
+          await initEnv();
+          if (state) await startAudit();
+          renderBackupsTab();
+        }
+      } catch (e) { toast(String(e)); }
+    },
+    { requiresAdmin: true }
+  );
+}
+
+async function startSfcFromTab() {
+  if (isSfcRunning) return;
+  if (!isAdminEnv) {
+    openSheet(
+      lang === "zh" ? "需要管理员权限运行 SFC" : "Administrator Required for SFC",
+      lang === "zh" ? "微软官方 sfc /verifyonly 必须以管理员权限运行。点击下方按钮将通过 Windows 官方 UAC 提权重启，随后即可直接校验。" : "Official sfc /verifyonly requires Administrator permission. Click below to elevate via Windows UAC.",
+      "sfc /verifyonly",
+      null,
+      { requiresAdmin: true }
+    );
+    return;
+  }
+  isSfcRunning = true;
+  const btn = document.getElementById("sfcRunBtn");
+  btn.disabled = true;
+  btn.textContent = lang === "zh" ? "校验进行中..." : "Verifying...";
+  const prog = document.getElementById("sfcProg");
+  prog.classList.add("show");
+  document.getElementById("sfcProgFill").style.width = "2%";
+  document.getElementById("sfcProgText").textContent = lang === "zh" ? "2% · 正在启动微软官方 SFC 校验..." : "2% · Starting Microsoft SFC...";
+  const resBox = document.getElementById("sfcResultBox");
+  resBox.classList.remove("show");
+  try {
+    const r = await invoke("verify_os_files");
+    document.getElementById("sfcProgFill").style.width = "100%";
+    document.getElementById("sfcProgText").textContent = lang === "zh" ? "100% · 校验已完成" : "100% · Completed";
+    const verdict = lang === "zh" ? r.summary_zh : r.summary_en;
+    const title = r.has_violations
+      ? (lang === "zh" ? "⚠️ 发现系统核心文件异常" : "⚠️ Integrity Violations Detected")
+      : (r.clean
+          ? (lang === "zh" ? "✅ sfc 未发现系统核心文件完整性问题" : "✅ sfc Found No Integrity Violations")
+          : (lang === "zh" ? "SFC 校验已完成" : "SFC Verification Finished"));
+    const repairBtn = r.has_violations
+      ? `<div style="margin-top:12px;"><button class="primary-btn" style="padding:8px 18px;font-size:13px;" onclick="confirmDismsfcRepair()">${lang === "zh" ? "使用微软官方 DISM + SFC 恢复原版" : "Repair via Official DISM + SFC"}</button></div>`
+      : "";
+    resBox.innerHTML = `<div class="row-title">${title}</div><div class="row-sub" style="color:var(--text);margin-top:6px;">${esc(verdict)}</div>${r.detail ? `<div class="mono" style="margin-top:8px;white-space:pre-wrap;">${esc(r.detail)}</div>` : ""}${repairBtn}`;
+    resBox.classList.add("show");
+  } catch (e) {
+    toast(String(e));
+  } finally {
+    isSfcRunning = false;
+    btn.disabled = false;
+    updateSfcTabText();
+  }
+}
+
+function confirmDismsfcRepair() {
+  openSheet(
+    lang === "zh" ? "调用微软官方工具修复原版文件" : "Repair Core Files via Microsoft DISM + SFC",
+    lang === "zh" ? "将依次运行微软官方 DISM /RestoreHealth 与 sfc /scannow 修复损坏的系统核心文件，耗时约 3~5 分钟。" : "Runs official Microsoft DISM /RestoreHealth and sfc /scannow (~3–5 mins).",
+    "dism /Online /Cleanup-Image /RestoreHealth\nsfc /scannow",
+    async () => {
+      const prog = document.getElementById("sfcProg");
+      prog.classList.add("show");
+      document.getElementById("sfcProgFill").style.width = "10%";
+      document.getElementById("sfcProgText").textContent = lang === "zh" ? "10% · 正在调用微软官方 DISM + SFC 修复原版文件..." : "10% · Running DISM + SFC repair...";
+      const rep = await invoke("repair_os_files");
+      document.getElementById("sfcProgFill").style.width = "100%";
+      document.getElementById("sfcProgText").textContent = lang === "zh" ? "100% · 官方修复流程已完成" : "100% · Official repair completed";
+      const resBox = document.getElementById("sfcResultBox");
+      const rebootTip = lang === "zh"
+        ? "✅ 官方原版文件修复已完成。部分核心系统文件替换需在重启电脑后正式生效，请保存好当前文档后手动重启电脑（WinPrism 绝不强制重启打断你的工作）。"
+        : "✅ Official repair finished. Please save your work and reboot manually when convenient to finalize system file replacement (WinPrism never forces a reboot).";
+      resBox.innerHTML = `<div class="row-title">${rep.ok ? (lang === "zh" ? "✅ 原版文件修复已完成（建议择机重启）" : "✅ Repair Finished (Reboot Recommended)") : (lang === "zh" ? "⚠️ 修复流程返回提示" : "⚠️ Repair Notice")}</div><div class="row-sub" style="color:var(--text);margin-top:6px;">${esc(rebootTip)}</div><div class="mono" style="margin-top:8px;white-space:pre-wrap;">${esc(rep.message)}</div>`;
+      resBox.classList.add("show");
+    },
+    { requiresAdmin: true }
+  );
+}
+
+function toggleLang() {
+  const openIds = new Set(Array.from(document.querySelectorAll(".ios-row.open[id]")).map(el => el.id));
+  lang = (lang === "zh") ? "en" : "zh";
+  document.getElementById("langBtn").textContent = (lang === "zh") ? "EN" : "中文";
+  document.getElementById("themeBtn").textContent = dark ? t("themeLight") : t("themeDark");
+  document.getElementById("aboutBtn").textContent = t("about");
+  updateAdminTag();
+  updateWelcomeText();
+  updatePrivacyTabText();
+  updateInspectTabText();
+  updateGuardTabText();
+  renderGuardAlerts();
+  updateSfcTabText();
+  renderBackupsTab();
+  if (state) {
+    renderResults();
+    openIds.forEach(id => { const el = document.getElementById(id); if (el) el.classList.add("open"); });
+  }
+}
+
+function updateWelcomeText() {
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (L[lang][k]) el.textContent = L[lang][k];
+  });
+}
+
+async function initEnv() {
+  try {
+    const env = await invoke("get_env_status");
+    isAdminEnv = !!env.is_admin;
+    osVersionEnv = env.os_version || "";
+    appVersionEnv = env.app_version || "0.1.0";
+    envBackups = env.backups || [];
+    updateAdminTag();
+    updatePrivacyTabText();
+    updateInspectTabText();
+    updateGuardTabText();
+    updateSfcTabText();
+    renderBackupsTab();
+    const osEl = document.getElementById("welcomeOsTag");
+    if (osEl && osVersionEnv) osEl.textContent = `${osVersionEnv} · v${appVersionEnv}`;
+  } catch (_) {}
+}
+
+function setProgressUi(pct, text) {
+  const wp = document.getElementById("welcomeProg");
+  if (wp) {
+    wp.classList.add("show");
+    document.getElementById("welcomeProgFill").style.width = `${pct}%`;
+    document.getElementById("welcomeProgText").textContent = `${pct}% · ${text}`;
+  }
+  const ip = document.getElementById("inlineProg");
+  if (ip) {
+    ip.classList.add("show");
+    document.getElementById("inlineProgFill").style.width = `${pct}%`;
+    document.getElementById("inlineProgText").textContent = `${pct}% · ${text}`;
+  }
+}
+
+function hideProgressUi() {
+  const wp = document.getElementById("welcomeProg");
+  if (wp) wp.classList.remove("show");
+  const ip = document.getElementById("inlineProg");
+  if (ip) ip.classList.remove("show");
+}
+
+let isScanning = false;
+async function startAudit() {
+  if (isScanning) return;
+  isScanning = true;
+  const btn = document.getElementById("startBtn");
+  const rescanBtn = document.getElementById("rescanBtn");
+  if (btn) { btn.disabled = true; btn.textContent = t("wScanning"); }
+  if (rescanBtn) { rescanBtn.disabled = true; rescanBtn.textContent = t("wScanning"); }
+  setProgressUi(5, lang === "zh" ? "准备启动只读引擎..." : "Starting read-only audit...");
+  const checkedApp = pendingRemnantCheckApp;
+  try {
+    const env = await invoke("run_audit");
+    isAdminEnv = !!env.is_admin;
+    pendingRemnantCheckApp = null;
+    state = {
+      is_admin: env.is_admin,
+      backup_root: env.backup_root,
+      backups: env.backups || [],
+      report: JSON.parse(env.report_json)
+    };
+    if (state.report.os_version) osVersionEnv = state.report.os_version;
+    updateAdminTag();
+    renderResults();
+    if (checkedApp) {
+      const stillThere = state.report.groups.find(g => g.display_name === checkedApp);
+      if (!stillThere) {
+        toast(lang === "zh" ? `复查完成：未发现「${checkedApp}」的残留服务或自启项。` : `Verified: 0 remnants found for ${checkedApp}.`);
+      } else {
+        toast(lang === "zh" ? `复查提示：「${checkedApp}」仍有 ${stillThere.changes.length} 项记录残留，已列出供查看。` : `Notice: ${stillThere.changes.length} item(s) still remain for ${checkedApp}.`);
+      }
+    }
+  } catch (e) {
+    toast((lang === "zh" ? "体检失败：" : "Audit failed: ") + e);
+    if (btn) { btn.disabled = false; btn.textContent = t("wBtn"); }
+    if (rescanBtn) { rescanBtn.disabled = false; rescanBtn.textContent = t("rescan"); }
+    hideProgressUi();
+  } finally {
+    isScanning = false;
+  }
+}
+
+function renderResults() {
+  const r = state.report;
+  const root = document.getElementById("appRoot");
+
+  const anomalies = r.health_checks.filter(h => h.status !== "Healthy");
+  const bgApps = r.groups.filter(g => g.section === "BackgroundApps" || g.section === "NeedsReview");
+  const protectedGroups = r.groups.filter(g => g.section === "DriversAndSecurity" || g.section === "CustomNetworkPolicy");
+
+  const headline = anomalies.length === 0
+    ? (lang === "zh" ? "系统核心状态良好" : "Core System Looks Healthy")
+    : (lang === "zh" ? `发现 ${anomalies.length} 项系统异常需留意` : `${anomalies.length} System Item(s) Need Attention`);
+
+  const osPrefix = (r.os_version || osVersionEnv) ? `${r.os_version || osVersionEnv} · ` : "";
+  const subline = lang === "zh"
+    ? `${osPrefix}耗时 ${(r.scan_duration_ms / 1000).toFixed(1)} 秒 · 归因 ${r.total_groups} 个来源 · 已自动保护 ${protectedGroups.length} 项驱动与自定义网络策略`
+    : `${osPrefix}Done in ${(r.scan_duration_ms / 1000).toFixed(1)}s · ${r.total_groups} attributed sources · ${protectedGroups.length} drivers & custom rules protected`;
+
+  // 1. Core Health block (collapsed to 1 clean line if all healthy!)
+  let healthRows = "";
+  if (anomalies.length === 0) {
+    const allDetails = r.health_checks.map(h => `<div class="leaf-box"><strong>✓ ${esc(h.title)}</strong><div class="row-sub">${esc(h.summary)}</div></div>`).join("");
+    healthRows = `<div class="ios-row clickable" onclick="this.classList.toggle('open')">
+      <div class="row-main">
+        <div class="row-left"><span class="dot dot-green"></span><div><div class="row-title">${t("allHealthy")}</div><div class="row-sub">${t("allHealthySub")}</div></div></div>
+        <div class="row-right"><span class="tag tag-green">10/10</span><span class="chevron">›</span></div>
+      </div>
+      <div class="row-detail">${allDetails}</div>
+    </div>`;
+  } else {
+    healthRows = anomalies.map(h => {
+      const dotCls = h.status === "Tampered" ? "dot-red" : "dot-orange";
+      const fixBtn = buildSurgicalHealthButton(h);
+      const ev = (h.evidence && h.evidence.length) ? `<div class="mono">${esc(h.evidence.join(" | "))}</div>` : "";
+      return `<div class="ios-row">
+        <div class="row-main">
+          <div class="row-left"><span class="dot ${dotCls}"></span><div><div class="row-title">${esc(h.title)}</div><div class="row-sub">${esc(h.summary)}</div>${ev}</div></div>
+          <div class="row-right">${fixBtn}</div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  // 2. Background apps (clean iOS list)
+  const bgRows = bgApps.map((g, idx) => renderGroupRow(g, "bg-" + idx)).join("") ||
+    `<div class="ios-row"><div class="row-sub">${lang === "zh" ? "未发现额外的第三方常驻后台软件。" : "No third-party background apps detected."}</div></div>`;
+
+  // 3. Protected group (folded into 1 calm line by default; non-clickable if 0)
+  const protInner = protectedGroups.map((g, idx) => renderGroupRow(g, "pr-" + idx)).join("");
+  const protectedBlock = protectedGroups.length > 0
+    ? `<div class="ios-row clickable" id="prot-row" onclick="this.classList.toggle('open')">
+        <div class="row-main">
+          <div class="row-left"><span class="dot dot-purple"></span><div><div class="row-title">${L[lang].protectedTitle(protectedGroups.length)}</div><div class="row-sub">${t("protectedSub")}</div></div></div>
+          <div class="row-right"><span class="chevron">›</span></div>
+        </div>
+        <div class="row-detail" onclick="event.stopPropagation()" style="padding-top:8px;">
+          <div class="ios-group">${protInner}</div>
+        </div>
+      </div>`
+    : `<div class="ios-row"><div class="row-sub">${L[lang].protectedTitle(0)}</div></div>`;
+
+  const remnantBanner = pendingRemnantCheckApp
+    ? `<div class="post-uninstall-bar">
+         <div><strong>${lang === "zh" ? "已启动官方卸载程序：" : "Uninstaller launched: "}</strong>${esc(pendingRemnantCheckApp)} — ${lang === "zh" ? "卸载完成后点右侧按钮一键复查残留" : "Click to verify remnants after uninstall completes"}</div>
+         <button class="primary-btn" style="padding:7px 14px;font-size:12px;" onclick="startAudit()">${lang === "zh" ? "卸载后复查残留" : "Verify Remnants"}</button>
+       </div>`
+    : "";
+
+  const reliefPlan = buildSafeReliefPlan(bgApps);
+  const reliefBtn = (reliefPlan.l1Services.length + reliefPlan.l1Startups.length + reliefPlan.l1Tasks.length > 0 || reliefPlan.l2Apps.length > 0)
+    ? `<button class="primary-btn" style="padding:8px 14px;font-size:12.5px;flex-shrink:0;" onclick="openSafeReliefWizard()">${lang === "zh" ? "后台项目管理向导" : "Background Items Wizard"}</button>`
+    : "";
+
+  root.innerHTML = `
+    <div class="inline-prog" id="inlineProg">
+      <div class="prog-track"><div class="prog-fill" id="inlineProgFill"></div></div>
+      <div class="prog-text" id="inlineProgText">0%</div>
+    </div>
+    ${remnantBanner}
+    <div class="summary-banner" style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+      <div>
+        <h2>${headline}</h2>
+        <p>${subline}</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;margin-top:4px;">
+        ${reliefBtn}
+        <button class="ghost-btn" id="rescanBtn" onclick="startAudit()">${t("rescan")}</button>
+      </div>
+    </div>
+
+    <div class="sec-label">${t("secHealth")}</div>
+    <div class="ios-group">${healthRows}</div>
+
+    <div class="sec-label">${t("secBg")} (${bgApps.length})</div>
+    <div style="padding:0 14px 8px;font-size:11.5px;color:var(--tertiary);line-height:1.5;">
+      ${lang === "zh"
+        ? "点任意一行仅展开查看白话说明（绝不改动电脑） · 「底层驱动」= 最高权限 Ring 0 驱动 · 「内存」= 后台实时占用 · 「默认打开」= 接管了压缩包/PDF 打开方式"
+        : "Click any row for plain-language details (100% read-only) · Kernel Drivers = Ring 0 .sys · RAM = live memory usage · Default App = file association"}
+    </div>
+    <div class="ios-group">${bgRows}</div>
+
+    <div class="sec-label">${t("secProtected")}</div>
+    <div class="ios-group">${protectedBlock}</div>
+  `;
+  const cntEl = document.getElementById("navBackupCount");
+  if (cntEl) cntEl.textContent = String((state.backups && state.backups.length) || 0);
+}
+
+let lastSafeReliefPlan = null;
+
+function classifySuiteDataSafety(groupName) {
+  // Neutrality rule (docs/DEVELOPMENT.md): the wizard treats every third-party program the same way.
+  // Nothing is pre-checked and no vendor list decides what gets disabled; the user picks each item.
+  // The only per-category hint is PROTECTIVE: remind the user when a program usually holds personal data.
+  const low = (groupName || "").toLowerCase();
+  const dataRules = [
+    { kw: ["office", "wps", "文档"], dataZh: "办公软件通常有本地文档草稿、云文档缓存与模板", dataEn: "Office suites usually hold local drafts, cloud cache & templates" },
+    { kw: ["网盘", "netdisk", "drive", "cloud"], dataZh: "网盘客户端通常有本地下载目录与同步文件", dataEn: "Cloud-drive clients usually hold download & sync folders" },
+    { kw: ["浏览器", "browser", "chrome", "edge", "firefox"], dataZh: "浏览器通常有书签、已保存的密码与登录状态", dataEn: "Browsers usually hold bookmarks, saved passwords & sessions" },
+    { kw: ["输入法", "input", "ime", "pinyin"], dataZh: "输入法通常有个人词库，停用后台服务可能影响输入", dataEn: "Input methods hold personal dictionaries; stopping services may affect typing" },
+    { kw: ["微信", "wechat", "qq", "钉钉", "dingtalk", "飞书", "feishu", "telegram", "聊天"], dataZh: "聊天软件通常有聊天记录与收发的文件", dataEn: "Messengers usually hold chat history & received files" }
+  ];
+  for (const r of dataRules) {
+    if (r.kw.some(k => low.includes(k))) return { tier: "L3", defaultCheckL1: false, dataZh: r.dataZh, dataEn: r.dataEn };
+  }
+  return { tier: "GENERAL", defaultCheckL1: false, dataZh: "", dataEn: "" };
+}
+
+function buildSafeReliefPlan(bgApps) {
+  const plan = { l1Services: [], l1Startups: [], l1Tasks: [], l2Apps: [], l3Apps: [] };
+  const seenSvc = new Set(), seenRun = new Set(), seenTask = new Set();
+  (bgApps || []).forEach((g, idx) => {
+    if (g.section === "DriversAndSecurity" || g.advice === "PreserveByDefault") return;
+    const gName = g.display_name || g.id || "";
+    const regKeyId = "bg-" + idx;
+    const cls = classifySuiteDataSafety(gName);
+    if (g.advice === "KeepRecommended") return;
+    if (cls.tier === "L3") plan.l3Apps.push({ name: gName, dataZh: cls.dataZh, dataEn: cls.dataEn });
+    if (cls.tier !== "L3" && (g.uninstall_string || g.quiet_uninstall_string)) {
+      plan.l2Apps.push({ regKeyId, name: gName, dataZh: cls.dataZh, dataEn: cls.dataEn });
+    }
+    for (const c of (g.changes || [])) {
+      if (c.category === "Service" && c.state !== "Disabled" && (c.location || "").includes("\\Services\\")) {
+        const svc = c.location.split("\\").pop();
+        if (svc && !seenSvc.has(svc.toLowerCase())) {
+          seenSvc.add(svc.toLowerCase());
+          plan.l1Services.push({ svc, group: gName, label: c.name, checked: cls.defaultCheckL1 });
+        }
+      } else if (c.category === "Startup" && c.state !== "Disabled" && c.location) {
+        const locLow = c.location.toLowerCase();
+        if (locLow.endsWith("\\currentversion\\run") && c.name) {
+          const key = (locLow + "::" + c.name.toLowerCase());
+          if (!seenRun.has(key)) {
+            seenRun.add(key);
+            plan.l1Startups.push({ reg_key: c.location, value_name: c.name, group: gName, checked: cls.defaultCheckL1 });
+          }
+        }
+      } else if (c.category === "ScheduledTask" && c.state !== "Disabled" && c.name) {
+        const tnLow = c.name.toLowerCase();
+        if (!tnLow.startsWith("\\microsoft\\") && !tnLow.startsWith("microsoft\\") && !tnLow.startsWith("\\windows\\") && !tnLow.startsWith("windows\\") && !seenTask.has(tnLow)) {
+          seenTask.add(tnLow);
+          plan.l1Tasks.push({ task_name: c.name, group: gName, checked: cls.defaultCheckL1 });
+        }
+      }
+    }
+  });
+  lastSafeReliefPlan = plan;
+  return plan;
+}
+
+function openSafeReliefWizard() {
+  const plan = lastSafeReliefPlan;
+  if (!plan) return;
+  const totalL1 = plan.l1Services.length + plan.l1Startups.length + plan.l1Tasks.length;
+  const needsAdmin = plan.l1Services.length > 0
+    || plan.l1Tasks.length > 0
+    || plan.l1Startups.some(s => s.reg_key.toLowerCase().startsWith("hklm\\"));
+
+  let html = "";
+  html += `<div class="guide-box" style="margin-bottom:10px;">
+    <strong>${lang === "zh" ? `L1 · 停用后台项，不删除任何文件（共 ${totalL1} 项，默认都不勾选，可回滚）` : `L1 · Disable Background Items Only (${totalL1} items, none pre-selected, reversible)`}</strong>
+    <div style="font-size:12px;color:var(--secondary);margin-bottom:8px;">${lang === "zh"
+      ? "请逐项勾选你想停用的后台服务、开机自启与计划任务。这里只改启动设置，不删除任何程序文件或个人数据；每次操作都会先备份。"
+      : "Tick the services, startups & scheduled tasks you want to disable. Only start-up settings change; no program or personal file is deleted, and a backup is made first."}</div>`;
+  if (totalL1 === 0) {
+    html += `<div style="font-size:12px;color:var(--green);">${lang === "zh" ? "当前没有需要切断的常驻后台/自启项。" : "No active background persistence items to disable."}</div>`;
+  } else {
+    plan.l1Services.forEach((s, i) => {
+      html += `<label class="backup-opt"><input type="checkbox" class="sr-svc" data-idx="${i}" ${s.checked ? "checked" : ""}><span><strong>[${lang === "zh" ? "服务" : "Service"}]</strong> ${esc(s.svc)} <span style="color:var(--tertiary);">(${esc(s.group)})</span></span></label>`;
+    });
+    plan.l1Startups.forEach((s, i) => {
+      html += `<label class="backup-opt"><input type="checkbox" class="sr-run" data-idx="${i}" ${s.checked ? "checked" : ""}><span><strong>[${lang === "zh" ? "自启" : "Startup"}]</strong> ${esc(s.value_name)} <span style="color:var(--tertiary);">(${esc(s.group)})</span></span></label>`;
+    });
+    plan.l1Tasks.forEach((tItem, i) => {
+      html += `<label class="backup-opt"><input type="checkbox" class="sr-task" data-idx="${i}" ${tItem.checked ? "checked" : ""}><span><strong>[${lang === "zh" ? "计划任务" : "Task"}]</strong> ${esc(tItem.task_name)} <span style="color:var(--tertiary);">(${esc(tItem.group)})</span></span></label>`;
+    });
+  }
+  html += `</div>`;
+
+  if (plan.l2Apps.length > 0) {
+    html += `<div class="guide-box" style="margin-bottom:10px;background:rgba(255,149,0,0.06);border-color:rgba(255,149,0,0.22);">
+      <strong style="color:var(--orange);">${lang === "zh" ? `L2 · 如需卸载：打开软件自带的官方卸载程序` : `L2 · To Uninstall: Open the Program's Own Official Uninstaller`}</strong>
+      <div style="font-size:12px;color:var(--secondary);margin-bottom:6px;">${lang === "zh"
+        ? "WinPrism 只负责打开该软件自己注册的官方卸载程序，卸载过程由它自己完成："
+        : "WinPrism only opens the uninstaller the program registered itself:"}</div>
+      ${plan.l2Apps.map(a => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;">
+        <span style="font-size:12.5px;">${esc(a.name)}</span>
+        <button class="act-btn danger" onclick="closeSheet();openUninstallHelper('${a.regKeyId}')">${lang === "zh" ? "打开官方卸载程序" : "Open Official Uninstaller"}</button>
+      </div>`).join("")}
+    </div>`;
+  }
+
+  if (plan.l3Apps.length > 0) {
+    html += `<div class="guide-box" style="margin-bottom:6px;background:rgba(52,199,89,0.06);border-color:rgba(52,199,89,0.24);">
+      <strong style="color:var(--green);">${lang === "zh" ? "L3 · 含个人数据的软件（操作前请留意）" : "L3 · Programs Holding Personal Data (take care)"}</strong>
+      ${plan.l3Apps.map(a => `<div style="font-size:12px;margin-top:4px;">🛡 <strong>${esc(a.name)}</strong>：${esc(lang === "zh" ? a.dataZh : a.dataEn)}</div>`).join("")}
+    </div>`;
+  }
+
+  openSheet(
+    lang === "zh" ? "后台项目管理向导" : "Background Items Wizard",
+    lang === "zh"
+      ? "所有勾选的 L1 操作都会先写入带 manifest.json 的本地备份，之后可在左侧「备份回滚」里恢复。"
+      : "Conservative & reversible: all checked L1 actions create a local backup with 1-click rollback in the Backups tab.",
+    "",
+    totalL1 > 0 ? async () => {
+      const services = Array.from(document.querySelectorAll(".sr-svc:checked")).map(el => plan.l1Services[Number(el.dataset.idx)].svc);
+      const startups = Array.from(document.querySelectorAll(".sr-run:checked")).map(el => {
+        const s = plan.l1Startups[Number(el.dataset.idx)];
+        return { reg_key: s.reg_key, value_name: s.value_name };
+      });
+      const tasks = Array.from(document.querySelectorAll(".sr-task:checked")).map(el => plan.l1Tasks[Number(el.dataset.idx)].task_name);
+      if (services.length + startups.length + tasks.length === 0) {
+        toast(lang === "zh" ? "未勾选任何 L1 项目。" : "No L1 items selected.");
+        return;
+      }
+      try {
+        toast(lang === "zh" ? "正在停用所选项目并生成回滚备份..." : "Disabling selected items & creating rollback backup...");
+        const r = await invoke("run_safe_relief_batch", { services, startups, tasks });
+        const lines = (r.message || "").split("\n");
+        openSheet(
+          lang === "zh" ? "执行明细" : "Result",
+          lines[0] || "",
+          lines.slice(1).join("\n"),
+          null,
+          { confirmLabel: lang === "zh" ? "完成" : "Done", cancelLabel: lang === "zh" ? "关闭" : "Close" }
+        );
+        await initEnv();
+        await startAudit();
+      } catch (e) {
+        toast(String(e));
+      }
+    } : null,
+    {
+      requiresAdmin: needsAdmin,
+      guideHtml: html,
+      confirmLabel: totalL1 > 0 ? (lang === "zh" ? "执行已勾选 L1 减负（自动备份）" : "Apply Checked L1 Relief (Auto-Backup)") : (lang === "zh" ? "知道了" : "Done"),
+      cancelLabel: lang === "zh" ? "取消" : "Cancel"
+    }
+  );
+}
+
+const healthActionRegistry = {};
+const serviceActionRegistry = {};
+const groupRegistry = {};
+let actionSeq = 0;
+
+function buildSurgicalHealthButton(h) {
+  const key = "ha-" + (++actionSeq);
+  const evText = (h.evidence || []).join(" ");
+  if (h.id === "screensaver_appinit" && evText.includes("屏保")) {
+    const desc = lang === "zh"
+      ? "本次仅备份并清除 HKCU\\Control Panel\\Desktop\\SCRNSAVE.EXE，绝不触碰其他系统设置。"
+      : "Backs up and removes ONLY HKCU\\Control Panel\\Desktop\\SCRNSAVE.EXE without touching other settings.";
+    healthActionRegistry[key] = () => confirmSurgical("clear_screensaver", h.title, desc, "reg export ... && reg delete HKCU\\Control Panel\\Desktop /v SCRNSAVE.EXE /f", false);
+    return `<button class="act-btn" onclick="healthActionRegistry['${key}']()">${t("fixItem")}</button>`;
+  }
+  if (h.id === "winlogon" && evText.includes("Shell =")) {
+    const desc = lang === "zh"
+      ? "本次仅备份并将 Winlogon\\Shell 恢复为系统默认 explorer.exe。"
+      : "Backs up and restores ONLY Winlogon\\Shell back to default explorer.exe.";
+    healthActionRegistry[key] = () => confirmSurgical("restore_winlogon", h.title, desc, "reg export ... && reg add ...\\Winlogon /v Shell /d explorer.exe /f", true);
+    return `<button class="act-btn" onclick="healthActionRegistry['${key}']()">${t("fixItem")}</button>`;
+  }
+  if (h.id === "smtc_audio" || h.id === "win_update_core") {
+    const firstSvc = (h.evidence && h.evidence[0]) ? h.evidence[0].split(" ")[0] : "";
+    if (firstSvc) {
+      healthActionRegistry[key] = () => confirmRestoreService(firstSvc);
+      return `<button class="act-btn" onclick="healthActionRegistry['${key}']()">${lang === "zh" ? "仅恢复 " + esc(firstSvc) : "Restore " + esc(firstSvc)}</button>`;
+    }
+  }
+  return "";
+}
+
+function renderLeafHtml(c, g) {
+  let btn = "";
+  let whyNoBtn = "";
+  if (c.category === "Service" && c.location.includes("\\Services\\")) {
+    if (g.section === "DriversAndSecurity" || g.advice === "PreserveByDefault") {
+      whyNoBtn = lang === "zh"
+        ? "🛡 默认保护项（硬件驱动、网银控件或自定义本地网络策略），WinPrism 主动锁定不提供误删按钮。"
+        : "🛡 Protected by default (hardware driver, security plugin, or custom network policy) to prevent accidental breakage.";
+    } else if (c.state === "Disabled") {
+      btn = `<span class="tag tag-green">${lang === "zh" ? "已禁用 · 无需处理" : "Already Disabled"}</span>`;
+    } else {
+      const svcName = c.location.split("\\").pop();
+      const skey = "sv-" + (++actionSeq);
+      serviceActionRegistry[skey] = svcName;
+      btn = `<button class="act-btn danger" onclick="event.stopPropagation();confirmDisableService(serviceActionRegistry['${skey}'])">${t("disableSvc")}</button>`;
+    }
+  } else if (c.category === "KernelDriver") {
+    whyNoBtn = lang === "zh"
+      ? "🛡 安全保护：Ring 0 内核驱动直接禁用极易引发蓝屏或无法开机，WinPrism 禁止强行禁用；如需移除请走官方卸载器或在安全模式下清理。"
+      : "🛡 Safety guard: Disabling Ring 0 kernel drivers directly can cause BSOD; remove via official uninstaller or Windows Safe Mode.";
+  } else if (g.section === "DriversAndSecurity" || g.advice === "PreserveByDefault") {
+    whyNoBtn = lang === "zh"
+      ? "🛡 默认保护项：为避免影响硬件功能或您主动配置的本地策略，默认不提供修改按钮。"
+      : "🛡 Protected by default to avoid breaking hardware or intentional local policies.";
+  } else if (c.category === "Startup" || c.category === "ScheduledTask" || c.category === "FileAssociation" || c.category === "ContextMenu") {
+    whyNoBtn = lang === "zh"
+      ? "ℹ 只读透视项：如需完整清理该软件的自启、计划任务与关联，推荐使用上方「安全卸载助手」由官方卸载器一并移除，避免留下注册表死残留。"
+      : "ℹ Read-only insight: Use Uninstall Helper above to cleanly remove startups, tasks & associations without leaving dead remnants.";
+  }
+  const catLabel = (L[lang].cat && L[lang].cat[c.category]) || c.category;
+  const stLabel = (L[lang].st && L[lang].st[c.state]) || c.state;
+  return `<div class="leaf-box">
+    <div class="row-main">
+      <div><strong>[${esc(catLabel)}] ${esc(c.name)}</strong> <span class="tag">${esc(stLabel)}</span></div>
+      ${btn}
+    </div>
+    <div class="row-sub">${esc(c.detail)}</div>
+    ${c.target_path ? `<div class="mono">${esc(c.target_path)}</div>` : ""}
+    ${whyNoBtn ? `<div class="why-note">${esc(whyNoBtn)}</div>` : ""}
+  </div>`;
+}
+
+function expandAllLeaves(groupId, btnEl) {
+  const g = groupRegistry[groupId];
+  const box = document.getElementById(groupId + "-more");
+  if (!g || !box) return;
+  box.innerHTML = g.changes.slice(12).map(c => renderLeafHtml(c, g)).join("");
+  if (btnEl) btnEl.remove();
+}
+
+function renderGroupRow(g, id) {
+  groupRegistry[id] = g;
+  const dotCls = g.kernel_driver_count > 0
+    ? "dot-red"
+    : (g.section === "CustomNetworkPolicy"
+        ? "dot-purple"
+        : ((g.section === "DriversAndSecurity" || g.advice === "KeepRecommended") ? "dot-green" : "dot-orange"));
+  let pills = "";
+  if (g.version) {
+    const vTip = lang === "zh" ? `软件版本号 v${g.version}（点击整行展开查看白话说明，不会改动系统）` : `Software version v${g.version}`;
+    pills += `<span class="tag" title="${esc(vTip)}">v${esc(g.version)}</span>`;
+  }
+  if (g.kernel_driver_count > 0) {
+    const kTip = lang === "zh"
+      ? `该软件注册了 ${g.kernel_driver_count} 个 Ring 0 系统最底层驱动（.sys），拥有最高系统权限；点击展开可查看明细`
+      : `${g.kernel_driver_count} Ring 0 kernel driver(s) (.sys) with highest OS privilege`;
+    pills += `<span class="tag tag-red" title="${esc(kTip)}">${lang === "zh" ? "底层驱动 " + g.kernel_driver_count : "Kernel: " + g.kernel_driver_count}</span>`;
+  }
+  const assocCount = (g.changes || []).filter(c => c.category === "FileAssociation").length;
+  if (assocCount > 0) {
+    const aTip = lang === "zh"
+      ? `已接管 ${assocCount} 种常见文件（如 .zip/.rar/.7z/.pdf）的双击默认打开方式，点击展开查看`
+      : `Controls default opening for ${assocCount} common file format(s)`;
+    pills += `<span class="tag tag-orange" title="${esc(aTip)}">${lang === "zh" ? "默认打开 " + assocCount : "Default App: " + assocCount}</span>`;
+  }
+  if (g.memory_mb > 0.1) {
+    const mTip = lang === "zh"
+      ? `该软件当前在后台实时占用 ${g.memory_mb.toFixed(0)} MB 电脑运行内存（RAM），非硬盘空间`
+      : `Live background RAM usage: ${g.memory_mb.toFixed(0)} MB`;
+    pills += `<span class="tag" title="${esc(mTip)}">${lang === "zh" ? "内存 " + g.memory_mb.toFixed(0) + " MB" : "RAM " + g.memory_mb.toFixed(0) + " MB"}</span>`;
+  }
+
+  const tip = getAltTip(g);
+  const tipHtml = tip ? `<div class="tip-note">💡 ${esc(tip)}</div>` : "";
+
+  const canUninstall = (g.section === "BackgroundApps" || g.section === "NeedsReview") && (g.quiet_uninstall_string || g.uninstall_string);
+  const uninstallBar = canUninstall
+    ? `<div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+         <button class="act-btn" onclick="openUninstallHelper('${id}')">${t("uninstallHelper")}</button>
+         ${g.quiet_uninstall_string ? `<span class="tag tag-green">${lang === "zh" ? "支持静默卸载" : "Silent Uninstall Ready"}</span>` : ""}
+       </div>`
+    : "";
+
+  const leaves = g.changes.slice(0, 12).map(c => renderLeafHtml(c, g)).join("");
+  const more = g.changes.length > 12
+    ? `<div id="${id}-more"></div><button class="ghost-btn" style="margin-top:8px;" onclick="expandAllLeaves('${id}', this)">${L[lang].moreFolded(g.changes.length - 12)} (${lang === "zh" ? "展开全部" : "Expand all"})</button>`
+    : "";
+
+  return `<div class="ios-row clickable" id="${id}" onclick="this.classList.toggle('open')">
+    <div class="row-main">
+      <div class="row-left"><span class="dot ${dotCls}"></span><div class="row-title">${esc(g.display_name)}</div></div>
+      <div class="row-right">${pills}<span class="chevron">›</span></div>
+    </div>
+    <div class="row-detail" onclick="event.stopPropagation()">
+      <div class="row-sub" style="color:var(--text);">${esc(g.plain_summary)}</div>
+      ${tipHtml}
+      ${uninstallBar}
+      <div class="mono" style="margin-top:8px;">Signer: ${esc(g.publisher || "—")} · Root: ${esc(g.install_root || "—")}</div>
+      ${leaves}${more}
+    </div>
+  </div>`;
+}
+
+function getAltTip(g) {
+  // Neutrality rule (docs/DEVELOPMENT.md): the product never steers users from one named
+  // vendor to another. Options are listed, without comparison, in docs/alternatives.md only.
+  return null;
+}
+
+function openSheet(title, desc, cmdPreview, onConfirm, opts = {}) {
+  const needsElevation = !!opts.requiresAdmin && !isAdminEnv;
+  document.getElementById("sheetTitle").textContent = title;
+  document.getElementById("sheetDesc").textContent = needsElevation
+    ? (desc + (lang === "zh"
+        ? " （此操作需管理员权限，点击下方按钮将通过 Windows 官方 UAC 直接提权重启，无需手动切换。）"
+        : " (Requires Administrator permission — click below to elevate directly via Windows UAC.)"))
+    : desc;
+  document.getElementById("sheetCmd").textContent = cmdPreview || "";
+  document.getElementById("sheetCmd").style.display = cmdPreview ? "block" : "none";
+  const cancelBtn = document.getElementById("sheetCancelBtn");
+  if (cancelBtn) {
+    cancelBtn.style.display = opts.hideCancel ? "none" : "inline-block";
+    cancelBtn.textContent = opts.cancelLabel || t("cancel");
+  }
+  const guideEl = document.getElementById("sheetGuide");
+  if (opts.guideHtml) {
+    guideEl.innerHTML = opts.guideHtml;
+    guideEl.style.display = "block";
+  } else {
+    guideEl.innerHTML = "";
+    guideEl.style.display = "none";
+  }
+  const confirmBtn = document.getElementById("sheetConfirmBtn");
+  confirmBtn.textContent = needsElevation
+    ? (lang === "zh" ? "授权管理员并重启" : "Elevate & Relaunch")
+    : (opts.confirmLabel || t("confirm"));
+  const altBtn = document.getElementById("sheetAltBtn");
+  if (!needsElevation && opts.altLabel && opts.onAlt) {
+    altBtn.textContent = opts.altLabel;
+    altBtn.style.display = "inline-block";
+    altBtn.onclick = async () => {
+      closeSheet();
+      await opts.onAlt();
+    };
+  } else {
+    altBtn.style.display = "none";
+    altBtn.onclick = null;
+  }
+  pendingAction = needsElevation
+    ? (async () => {
+        try {
+          await invoke("relaunch_as_admin", { tab: activeTab });
+        } catch (e) {
+          toast(String(e));
+        }
+      })
+    : onConfirm;
+  confirmBtn.onclick = async () => {
+    const fn = pendingAction;
+    closeSheet();
+    if (fn) await fn();
+  };
+  document.getElementById("sheetBg").classList.add("show");
+}
+
+function openUninstallHelper(groupId) {
+  const g = groupRegistry[groupId];
+  if (!g) return;
+  const hasQuiet = !!g.quiet_uninstall_string;
+  const hasNormal = !!g.uninstall_string;
+  const primaryCmd = hasQuiet ? g.quiet_uninstall_string : g.uninstall_string;
+
+  const title = lang === "zh" ? `安全卸载助手：${g.display_name}` : `Uninstall Helper: ${g.display_name}`;
+  const desc = hasQuiet
+    ? (lang === "zh"
+        ? "检测到该软件自己注册了官方静默卸载命令（QuietUninstallString），可不显示卸载界面直接完成卸载。卸载后请点击“重新体检”核对结果。"
+        : "The software registered its own official QuietUninstallString, so it can be uninstalled without showing the uninstall UI. Click Rescan afterward to verify.")
+    : (lang === "zh"
+        ? "该软件只注册了交互式卸载程序。点击下方按钮会直接打开它的官方卸载程序，请按下面的提示操作："
+        : "Only an interactive uninstaller is registered. The button below opens the official uninstaller directly; a few tips:");
+
+  const ring0Hint = g.kernel_driver_count > 0
+    ? (lang === "zh"
+        ? `<li>检测到 <strong>${g.kernel_driver_count} 个 Ring 0 内核驱动</strong>：卸载完成后可重新体检，确认相关驱动是否已被其卸载程序移除。</li>`
+        : `<li><strong>${g.kernel_driver_count} Ring 0 kernel driver(s)</strong> detected: rescan after uninstalling to confirm the uninstaller removed them.</li>`)
+    : "";
+
+  const guideHtml = lang === "zh"
+    ? `<div class="guide-box"><strong>卸载小贴士</strong><ul>
+         <li><strong>看清按钮文字再点</strong>：卸载窗口里通常同时有“继续使用”和“卸载”两类按钮，请按文字而不是按颜色和大小来选择。</li>
+         <li><strong>留意默认勾选项</strong>：例如“保留配置”“保留组件”等选项，按自己的需要勾选或取消。</li>
+         <li><strong>卸载后复查</strong>：卸载窗口关闭后，回到 WinPrism 点「重新体检」，核对相关后台服务与计划任务是否已移除。</li>
+         ${ring0Hint}
+       </ul></div>`
+    : `<div class="guide-box"><strong>Uninstall Tips</strong><ul>
+         <li><strong>Read the button text</strong>: uninstall windows usually offer both "Keep" and "Uninstall" buttons; choose by wording rather than colour or size.</li>
+         <li><strong>Review default checkboxes</strong>: e.g. "Keep settings" or "Keep components"; tick or untick as you need.</li>
+         <li><strong>Verify afterwards</strong>: once the uninstaller closes, click Rescan in WinPrism to confirm related services or tasks are gone.</li>
+         ${ring0Hint}
+       </ul></div>`;
+
+  const runCmd = async (quietFlag) => {
+    const r = await invoke("launch_uninstaller", { groupId: g.id, quiet: quietFlag });
+    toast(r.message);
+    if (r.ok) {
+      pendingRemnantCheckApp = g.display_name;
+      renderResults();
+    }
+  };
+
+  openSheet(
+    title,
+    desc,
+    primaryCmd,
+    () => runCmd(hasQuiet),
+    {
+      guideHtml,
+      confirmLabel: hasQuiet ? t("silentUninstallBtn") : t("normalUninstallBtn"),
+      altLabel: (hasQuiet && hasNormal) ? t("normalUninstallBtn") : null,
+      onAlt: (hasQuiet && hasNormal) ? (() => runCmd(false)) : null
+    }
+  );
+}
+
+function closeSheet() {
+  document.getElementById("sheetBg").classList.remove("show");
+  pendingAction = null;
+}
+
+function confirmDisableService(svc) {
+  openSheet(
+    lang === "zh" ? `仅禁用后台服务：${svc}` : `Disable Service: ${svc}`,
+    lang === "zh" ? "将先导出该服务的注册表 .reg 备份到 %LOCALAPPDATA%\\WinPrism\\backups，再将其启动模式设为已禁用。不影响其他任何软件，随时可一键回滚。" : "Exports .reg backup first, then disables only this service. Reversible anytime.",
+    `reg export HKLM\\SYSTEM\\CurrentControlSet\\Services\\${svc} backup.reg\nsc stop ${svc} && sc config ${svc} start= disabled`,
+    async () => {
+      try {
+        const r = await invoke("disable_single_service", { service: svc });
+        toast(r.message);
+        if (r.ok) await startAudit();
+      } catch (e) { toast(String(e)); }
+    },
+    { requiresAdmin: true }
+  );
+}
+
+function confirmRestoreService(svc) {
+  openSheet(
+    lang === "zh" ? `仅恢复核心服务：${svc}` : `Restore Core Service: ${svc}`,
+    lang === "zh" ? "将先导出当前注册表备份，再仅把这一项系统核心服务恢复为自动启动并尝试拉起。" : "Exports backup first, then restores only this core service to automatic startup.",
+    `reg export HKLM\\SYSTEM\\CurrentControlSet\\Services\\${svc} backup.reg\nsc config ${svc} start= auto && sc start ${svc}`,
+    async () => {
+      try {
+        const r = await invoke("restore_single_service", { service: svc });
+        toast(r.message);
+        if (r.ok) await startAudit();
+      } catch (e) { toast(String(e)); }
+    },
+    { requiresAdmin: true }
+  );
+}
+
+function confirmSurgical(kind, title, desc, cmdPreview, needsAdmin = true) {
+  openSheet(title, desc, cmdPreview, async () => {
+    try {
+      const fn = kind === "clear_screensaver" ? "clear_screensaver_only" : "restore_winlogon_only";
+      const r = await invoke(fn);
+      toast(r.message);
+      if (r.ok) await startAudit();
+    } catch (e) { toast(String(e)); }
+  }, { requiresAdmin: needsAdmin });
+}
+
+let isSfcRunning = false;
+function openVerifyOsSheet() {
+  if (isSfcRunning) {
+    toast(lang === "zh" ? "系统文件校验正在后台执行中，请留意上方实时进度条..." : "SFC verification is already running...");
+    return;
+  }
+  openSheet(
+    lang === "zh" ? "系统原版文件完整性校验 (SFC)" : "OS Core File Integrity Check (SFC)",
+    lang === "zh" ? "调用微软官方 sfc /verifyonly 校验系统核心文件是否损坏或被篡改（纯只读，绝不自动改动文件）。校验过程会实时显示进度条，结束后给出明确结论与下一步建议。" : "Runs official Microsoft sfc /verifyonly in read-only mode with live progress and a clear verdict.",
+    "sfc /verifyonly",
+    async () => {
+      isSfcRunning = true;
+      const sfcBtn = document.getElementById("sfcBtn");
+      if (sfcBtn) { sfcBtn.disabled = true; sfcBtn.textContent = lang === "zh" ? "SFC 校验中..." : "Checking SFC..."; }
+      setProgressUi(2, lang === "zh" ? "正在运行微软官方 SFC 原版文件校验..." : "Running Microsoft SFC verification...");
+      try {
+        const r = await invoke("verify_os_files");
+        hideProgressUi();
+        const verdictText = lang === "zh" ? r.summary_zh : r.summary_en;
+        if (r.has_violations) {
+          openSheet(
+            lang === "zh" ? "⚠️ 发现系统核心文件异常" : "⚠️ OS Integrity Violations Found",
+            verdictText,
+            r.detail || "dism /Online /Cleanup-Image /RestoreHealth && sfc /scannow",
+            async () => {
+              setProgressUi(25, lang === "zh" ? "正在调用微软官方 DISM + SFC 恢复原版文件（约 3~5 分钟）..." : "Running DISM + SFC repair...");
+              const rep = await invoke("repair_os_files");
+              hideProgressUi();
+              toast(rep.message);
+            },
+            {
+              confirmLabel: lang === "zh" ? "用微软官方工具修复原版" : "Repair via DISM + SFC",
+              cancelLabel: lang === "zh" ? "暂不修复" : "Not Now"
+            }
+          );
+        } else {
+          openSheet(
+            r.clean
+              ? (lang === "zh" ? "✅ 系统原版文件完整无篡改" : "✅ Core Windows Files Are Intact")
+              : (lang === "zh" ? "SFC 系统文件校验结果" : "SFC Verification Result"),
+            verdictText,
+            r.detail,
+            null,
+            {
+              confirmLabel: lang === "zh" ? "完成" : "Done",
+              hideCancel: true
+            }
+          );
+        }
+      } catch (e) {
+        hideProgressUi();
+        toast(String(e));
+      } finally {
+        isSfcRunning = false;
+        if (sfcBtn) { sfcBtn.disabled = false; sfcBtn.textContent = t("verifyOs"); }
+      }
+    },
+    { requiresAdmin: true }
+  );
+}
+
+let selectedBackupIdx = 0;
+function selectBackupIdx(idx) {
+  selectedBackupIdx = idx;
+  const b = state.backups[idx];
+  if (b) {
+    document.getElementById("sheetTitle").textContent = lang === "zh" ? `回滚备份：${b.action || b.name}` : `Rollback: ${b.action || b.name}`;
+    document.getElementById("sheetCmd").textContent = `reg import ${b.path}\\*.reg`;
+  }
+}
+
+function openBackupsSheet() {
+  if (!state.backups.length) {
+    toast(lang === "zh" ? "暂无历史备份（WinPrism 尚未修改过你的系统）。" : "No backups yet — system untouched.");
+    return;
+  }
+  selectedBackupIdx = 0;
+  const first = state.backups[0];
+  const listHtml = `<div class="guide-box"><strong>${lang === "zh" ? `选择要恢复的历史备份（共 ${state.backups.length} 条）：` : `Select a backup to restore (${state.backups.length}):`}</strong>`
+    + state.backups.slice(0, 8).map((b, i) =>
+        `<label class="backup-opt"><input type="radio" name="bkPick" ${i === 0 ? "checked" : ""} onchange="selectBackupIdx(${i})"><span><code>${esc(b.name)}</code> · ${esc(b.action || "backup")}</span></label>`
+      ).join("")
+    + `</div>`;
+  openSheet(
+    lang === "zh" ? `回滚备份：${first.action || first.name}` : `Rollback: ${first.action || first.name}`,
+    lang === "zh" ? "将把选中备份目录中的 .reg 文件导回注册表，精确恢复修改前的原始状态。" : "Imports .reg backups from the selected session to restore exact prior state.",
+    `reg import ${first.path}\\*.reg`,
+    async () => {
+      const chosen = state.backups[selectedBackupIdx] || first;
+      try {
+        const r = await invoke("rollback_session", { dir: chosen.path });
+        toast(r.message);
+        if (r.ok) await startAudit();
+      } catch (e) { toast(String(e)); }
+    },
+    { requiresAdmin: true, guideHtml: listHtml }
+  );
+}
+
+async function openOfficialLink(url) {
+  try {
+    await invoke("open_url", { url });
+  } catch (e) {
+    toast(String(e));
+  }
+}
+
+async function runManualUpdateCheck() {
+  toast(lang === "zh" ? "正在检查更新（优先 GitHub，连不上自动切换国内镜像 ashhub.cn）..." : "Checking for updates...");
+  try {
+    const r = await invoke("check_latest_update");
+    if (r.has_update) {
+      openSheet(
+        lang === "zh" ? `发现新版本 v${r.latest_version}` : `New Version Available: v${r.latest_version}`,
+        r.message,
+        r.download_url,
+        () => openOfficialLink(r.download_url),
+        {
+          confirmLabel: lang === "zh" ? "在浏览器打开下载页" : "Open Download Page",
+          cancelLabel: lang === "zh" ? "稍后再说" : "Later"
+        }
+      );
+    } else {
+      openSheet(
+        lang === "zh" ? "版本检查结果" : "Update Check Result",
+        r.message,
+        "",
+        null,
+        {
+          confirmLabel: lang === "zh" ? "打开国内镜像页 (ashhub.cn)" : "Open Download Site",
+          cancelLabel: lang === "zh" ? "关闭" : "Close"
+        }
+      );
+      pendingAction = () => openOfficialLink(r.download_url);
+    }
+  } catch (e) {
+    toast(String(e));
+  }
+}
+
+function openAboutSheet() {
+  const aboutHtml = `<div class="guide-box">
+    <strong>WinPrism v${esc(appVersionEnv)} · GNU GPLv3</strong>
+    <div style="margin-bottom:8px;">${lang === "zh"
+      ? "作者：Ming Qi (Chim1394) · Copyright © 2026 · 开源（GPLv3） · 不自启、不装服务 · 体检不联网，仅手动检查更新时联网。"
+      : "Author: Ming Qi (Chim1394) · Copyright © 2026 · Open-source GPLv3 · no autostart, no services · offline except a manual update check."}</div>
+    <div style="font-size:12px;color:var(--secondary);margin-bottom:8px;">OS: ${esc(osVersionEnv || "Windows")}</div>
+    <div class="about-links">
+      <button class="act-btn" onclick="openOfficialLink('https://github.com/Chim1394/WinPrism')">${lang === "zh" ? "GitHub 开源仓库" : "GitHub Repository"}</button>
+      <button class="act-btn" onclick="openOfficialLink('https://ashhub.cn/winprism/')">${lang === "zh" ? "国内高速镜像 (ashhub.cn)" : "China Mirror (ashhub.cn)"}</button>
+      <button class="act-btn" onclick="openOfficialLink('https://ashhub.app/winprism/')">${lang === "zh" ? "海外官网 (ashhub.app)" : "Official Site (ashhub.app)"}</button>
+    </div>
+  </div>`;
+  openSheet(
+    lang === "zh" ? "关于 WinPrism" : "About WinPrism",
+    lang === "zh"
+      ? "WinPrism 不会在后台自动联网。唯一的联网动作是你在这里手动点击“检查更新”：只向 GitHub（连不上时向本项目镜像）请求一次版本号，不发送本机任何信息。"
+      : "WinPrism never goes online by itself. The only network request happens when you click 'Check for updates' here: one version lookup to GitHub (or the project mirror), sending nothing about this PC.",
+    "",
+    () => runManualUpdateCheck(),
+    {
+      guideHtml: aboutHtml,
+      confirmLabel: lang === "zh" ? "手动检查最新版本" : "Check for Updates",
+      cancelLabel: lang === "zh" ? "关闭" : "Close"
+    }
+  );
+}
+
+listen("audit-progress", (ev) => {
+  if (ev && ev.payload) setProgressUi(ev.payload.pct, ev.payload.step);
+});
+listen("sfc-progress", (ev) => {
+  if (ev && ev.payload) {
+    const fill = document.getElementById("sfcProgFill");
+    const txt = document.getElementById("sfcProgText");
+    if (fill) fill.style.width = `${ev.payload.pct}%`;
+    if (txt) {
+      const msg = ev.payload.step && ev.payload.step.length > 4
+        ? `${ev.payload.pct}% · ${ev.payload.step}`
+        : (lang === "zh"
+            ? `${ev.payload.pct}% · 微软 SFC 原版文件校验中...`
+            : `${ev.payload.pct}% · Microsoft SFC verifying...`);
+      txt.textContent = msg;
+    }
+  }
+});
+
+listen("guard-alert", (ev) => {
+  if (ev && ev.payload) {
+    guardAlerts.unshift(ev.payload);
+    switchTab("guard");
+    renderGuardAlerts();
+    toast((lang === "zh" ? "🛡️ 安装提醒：" : "🛡️ Guard Alert: ") + ev.payload.matched_rule + " (" + ev.payload.name + ")");
+  }
+});
+
+listen("tauri://drag-drop", (ev) => {
+  const paths = ev && ev.payload && ev.payload.paths;
+  if (paths && paths.length > 0) {
+    switchTab("inspect");
+    inspectPathDirect(paths[0]);
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.getElementById("sheetBg").classList.contains("show")) {
+    closeSheet();
+  }
+});
+
+document.getElementById("langBtn").textContent = (lang === "zh") ? "EN" : "中文";
+document.getElementById("themeBtn").textContent = dark ? t("themeLight") : t("themeDark");
+document.getElementById("aboutBtn").textContent = t("about");
+updateWelcomeText();
+initEnv().then(async () => {
+  try {
+    const initTab = await invoke("get_initial_tab");
+    if (initTab && initTab !== "audit") switchTab(initTab);
+  } catch (_) {}
+});
+</script>
+</body>
+</html>
