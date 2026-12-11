@@ -94,25 +94,25 @@ const COPY = {
   zh: {
     navAudits: "实测记录",
     hTitle: "看清谁动了你的电脑",
-    hDesc: "开源（GPLv3）的 Windows 系统透明体检工具：把开机自启、后台服务、计划任务和内核驱动按“来自哪个软件”归类，用大白话说明每一项是什么。默认只读，修改前先备份，可以回滚。",
+    hDesc: "开源（GPLv3）、免安装的 Windows 系统透明体检工具。专治流氓软件、全家桶和各种赖着不走的后台：把开机自启、后台服务、Ring 0 内核驱动、被接管的文件打开方式一项项揪出来，告诉你是哪个软件干的。想关就关，改之前自动备份，随时回滚。",
     dlCn: "国内镜像下载",
     dlGh: "GitHub Releases 下载",
     viewSrc: "查看源代码",
     metaNote: `v${VERSION} · Windows 10 / 11 (x64) · 便携免安装 · ${ZIP_SIZE} · 未代码签名，请校验 SHA-256`,
     shaNote: `SHA-256: ${ZIP_SHA256}`,
     feats: [
-      ["按来源归类", "自启、服务、计划任务、第三方内核驱动归到对应软件名下，显示版本与签名者。签名由 Windows 本机验证。"],
-      ["大白话说明", "每组配一两句话：这是什么、关掉会怎样。是否保留由你决定，工具不打分、不评价任何软件。"],
-      ["默认只读，可回滚", "体检不修改系统。要停用某项时逐项勾选，修改前自动备份，可在“备份回滚”里恢复。"],
-      ["默认保护", "关键系统服务与内核驱动不提供停用；硬件驱动、网银控件、你自己的 hosts 与防火墙规则默认折叠保护。"]
+      ["揪出幕后是谁", "按数字签名和安装路径归因，把自启、服务、计划任务和 Ring 0 内核驱动 (.sys) 一个个对到具体软件头上，连实测内存占用一起摆出来。"],
+      ["谁接管了你的文件打开方式", "自动查出 .zip / .rar / .7z / .pdf 的默认打开方式被谁改过，一眼看清，想改回去心里有数。"],
+      ["卸载不绕弯", "直接调用软件自己注册的官方卸载程序；有静默卸载命令的，连挽留界面都不用看。卸完一键复查有没有残留。"],
+      ["手术刀式操作，随时回滚", "没有“一键优化”这种一锅端。一项一项来，每次修改前自动备份，改错了一键恢复。"]
     ],
-    pTitle: "请如实了解",
+    pTitle: "WinPrism 五条克制铁律",
     pledges: [
-      "联网：体检不联网、无遥测。唯一的联网动作是手动点击“检查更新”。",
-      "后台：不注册自启、不装服务、不装驱动。开启“安装提醒守卫”后才会驻留托盘，关闭即退出。",
-      "没有健康打分，没有“一键优化”，所有修改都需要你逐项确认。",
-      "不是安全软件，不能替代杀毒；文件透视只是静态特征参考。",
-      "不接软件推广，不放第三方广告；源代码以 GPLv3 公开。"
+      "1. 不常驻：不写自启、不装服务、不装驱动。没开安装守卫时，关窗即彻底退出。",
+      "2. 体检不联网、零遥测：只有你手动点“检查更新”时才联一次网。",
+      "3. 不打分不恐吓：不搞“62 分高危”那一套，只摆事实、说人话。",
+      "4. 不一锅端：声卡显卡驱动、网银 U 盾、你自己的 hosts 和防火墙规则默认保护。",
+      "5. 不接推广不带货：GPLv3 开源，代码公开，不收任何软件厂商的钱。"
     ],
     supSum: "自愿支持这个项目",
     supNote: "WinPrism 免费、开源、无广告。赞赏完全自愿，不影响任何功能，也不对应任何回报。微信扫码：",
@@ -121,25 +121,25 @@ const COPY = {
   en: {
     navAudits: "Install-diff records",
     hTitle: "See What Changed Your Windows",
-    hDesc: "An open-source (GPLv3) Windows auditor that groups startup entries, services, scheduled tasks and kernel drivers by the software they belong to, with a plain-language note for each. Read-only by default; backs up before any change and can roll back.",
+    hDesc: "An open-source (GPLv3), portable Windows auditor built to fight bloatware and background junk that will not leave. It digs out startup entries, services, Ring 0 kernel drivers and taken-over file associations, and tells you which software put them there. Turn off what you want; everything is backed up first and can be rolled back.",
     dlCn: "China mirror",
     dlGh: "Download on GitHub Releases",
     viewSrc: "View source (GPLv3)",
     metaNote: `v${VERSION} · Windows 10 / 11 (x64) · portable · ${ZIP_SIZE} · not code-signed, please verify SHA-256`,
     shaNote: `SHA-256: ${ZIP_SHA256}`,
     feats: [
-      ["Grouped by origin", "Startup entries, services, tasks and third-party kernel drivers are listed under the software they belong to, with version and signer. Signatures are verified locally by Windows."],
-      ["Plain-language notes", "Each group says what it is and what happens if you turn it off. You decide; there are no scores and no opinions about any software."],
-      ["Read-only, reversible", "Audits change nothing. If you disable an item, a backup is made first and can be restored."],
-      ["Protected by default", "Critical Windows services and kernel drivers cannot be disabled; hardware drivers and your own hosts / firewall rules stay protected."]
+      ["See who is behind it", "Attributes startup entries, services, scheduled tasks and Ring 0 kernel drivers (.sys) to the software they belong to, by signature and install path, with live memory use."],
+      ["Who took over your file types", "Shows which program changed the default handler for .zip / .rar / .7z / .pdf, so you know exactly what to switch back."],
+      ["Uninstall without the detour", "Runs the program's own registered uninstaller; when a silent uninstall command exists, you skip the retention screens. Rescan afterwards to check for leftovers."],
+      ["Surgical and reversible", "No 'optimize all' button. One item at a time, a backup before every change, one click to roll back."]
     ],
-    pTitle: "Plain facts",
+    pTitle: "Five rules WinPrism keeps",
     pledges: [
-      "Network: audits are offline with no telemetry. The only request is the manual update check.",
-      "Background: no autostart, service or driver. It stays in the tray only while the optional install reminder is on.",
-      "No health score and no 'optimize all' button; every change needs your confirmation.",
-      "Not a security product; it does not replace antivirus software.",
-      "No sponsored software or third-party ads; source code is GPLv3."
+      "1. No resident process: no autostart, no service, no driver. With the install guard off, closing the window exits completely.",
+      "2. Offline audits, zero telemetry: it goes online only when you click 'Check for updates'.",
+      "3. No scores, no scare tactics: no fake '62/100 danger' gauge, just facts in plain language.",
+      "4. No blind batch cleanup: hardware drivers, banking tokens and your own hosts / firewall rules stay protected.",
+      "5. No sponsored software: GPLv3, source in the open, no money from any software vendor."
     ],
     supSum: "Support this project (optional)",
     supNote: "WinPrism is free, open source and ad-free. Tips are entirely voluntary and unlock nothing. WeChat tip code (mainland China):",
