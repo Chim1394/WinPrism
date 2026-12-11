@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Tag must match the workspace version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $ver = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"(.+)"').Matches[0].Groups[1].Value
+          $gui = (Get-Content crates/winprism-gui/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ("v$ver" -ne $tag -or $gui -ne $ver) { throw "Tag $tag, Cargo.toml $ver and tauri.conf.json $gui must agree." }
+      - name: Strip build-machine paths from binaries
+        shell: pwsh
+        run: |
+          "RUSTFLAGS=--remap-path-prefix=$($env:USERPROFILE)=~ --remap-path-prefix=$($env:GITHUB_WORKSPACE)=." >> $env:GITHUB_ENV
+      - name: Lint (warnings are errors)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Run safety tests
+        run: cargo test --workspace
+      - name: Build release workspace
+        run: cargo build --release --workspace
+      - name: Package portable zip and SHA-256
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $dir = "dist/WinPrism-$tag-portable"
+          New-Item -ItemType Directory -Force -Path "$dir/rules" | Out-Null
+          Copy-Item "target/release/winprism-gui.exe" "$dir/"
+          Copy-Item "target/release/winprism.exe" "$dir/"
+          Copy-Item "rules/knowledge.tsv" "$dir/rules/"
+          Copy-Item "rules/guard.example.tsv" "$dir/rules/"
+          Copy-Item "LICENSE" "$dir/"
+          Copy-Item "README.md" "$dir/"
+          foreach ($exe in "winprism.exe", "winprism-gui.exe") {
+            $text = [System.Text.Encoding]::GetEncoding(28591).GetString([System.IO.File]::ReadAllBytes("$dir/$exe"))
+            # Tauri embeds the crate directory (no user name in it on CI); a user-profile path must never ship.
+            if ($text -match 'C:\\Users\\(?!Public)') { throw "$exe still contains a user-profile build path." }
+          }
+          $zip = "dist/WinPrism-$tag-portable.zip"
+          Compress-Archive -Path "$dir/*" -DestinationPath $zip -CompressionLevel Optimal
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          "$hash  WinPrism-$tag-portable.zip" | Out-File -Encoding ascii "dist/SHA256SUMS.txt"
+          "Size: $((Get-Item $zip).Length) bytes  SHA-256: $hash"
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/WinPrism-*-portable.zip
+            dist/SHA256SUMS.txt
+          generate_release_notes: false
+          body: |
+            便携版，解压即用。下载后请用 `SHA256SUMS.txt` 校验：
+
+            ```powershell
+            Get-FileHash .\WinPrism-${{ github.ref_name }}-portable.zip -Algorithm SHA256
+            ```
+
+            本包由 GitHub Actions 从对应标签的源码构建，**未做代码签名**，首次运行时 Windows SmartScreen 可能提示“未知发布者”。
+
+            更新内容见 [docs/ROADMAP.md](https://github.com/Chim1394/WinPrism/blob/main/docs/ROADMAP.md)。
+
+            Portable build produced by GitHub Actions from this tag. Verify with `SHA256SUMS.txt`. Binaries are not code-signed yet.

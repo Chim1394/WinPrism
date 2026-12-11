@@ -1,0 +1,16 @@
+[package]
+name = "winprism-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Native Windows desktop GUI for WinPrism built with Tauri v2."
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+winprism-core = { path = "../winprism-core" }
+tauri = { version = "2", features = ["tray-icon"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

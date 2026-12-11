@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WinPrism — 开源的 Windows 系统透明体检工具</title>
+<meta name="description" content="WinPrism: an open-source (GPLv3), read-only-by-default Windows auditor that groups startup entries, services, tasks and kernel drivers by the software they belong to." />
+<style>
+  :root {
+    --bg: #f5f5f7; --card: #ffffff; --sep: rgba(0,0,0,0.08);
+    --text: #1d1d1f; --sec: #6e6e73; --blue: #007aff; --green: #28a745; --red: #ff3b30;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161618; --card: #222225; --sep: rgba(255,255,255,0.09); --text: #f5f5f7; --sec: #a1a1a6; --blue: #0a84ff; --green: #30d158; --red: #ff453a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: "HarmonyOS Sans SC", "DengXian", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif; line-height: 1.65; }
+  .nav { max-width: 960px; margin: 0 auto; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-family: "Cascadia Code", "Cascadia Mono", "SF Mono", Consolas, monospace; font-weight: 700; font-size: 15.5px; letter-spacing: 0.03em; display: flex; align-items: center; gap: 8px; }
+  .nav-links { display: flex; gap: 14px; align-items: center; font-size: 13.5px; }
+  .nav-links a { color: var(--sec); text-decoration: none; }
+  .nav-links a:hover { color: var(--text); }
+  .btn-pill { border: 1px solid var(--sep); background: var(--card); color: var(--text); padding: 5px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+  .hero { max-width: 780px; margin: 48px auto 36px; padding: 0 24px; text-align: center; }
+  .hero h1 { font-size: clamp(32px, 5vw, 48px); letter-spacing: -1px; margin: 0 0 14px; line-height: 1.15; }
+  .hero p { font-size: 17px; color: var(--sec); margin: 0 auto 28px; max-width: 600px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 16px; }
+  .btn-primary { background: var(--blue); color: #fff; text-decoration: none; padding: 13px 26px; border-radius: 999px; font-weight: 600; font-size: 15px; }
+  .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--sep); text-decoration: none; padding: 13px 24px; border-radius: 999px; font-weight: 600; font-size: 15px; }
+  .meta-note { font-family: "Cascadia Code", "Cascadia Mono", Consolas, monospace; font-size: 12px; letter-spacing: 0.02em; color: var(--sec); }
+  .grid { max-width: 960px; margin: 36px auto; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--sep); border-radius: 16px; padding: 22px; }
+  .card h3 { margin: 0 0 8px; font-size: 16px; }
+  .card p { margin: 0; font-size: 13.5px; color: var(--sec); }
+  .pledge { max-width: 960px; margin: 32px auto; padding: 0 24px; }
+  .pledge-box { background: var(--card); border: 1px solid var(--sep); border-radius: 16px; padding: 24px; }
+  .pledge-box h2 { margin: 0 0 12px; font-size: 20px; }
+  .pledge-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; font-size: 13.5px; color: var(--sec); }
+  footer { text-align: center; padding: 40px 24px; font-size: 12.5px; color: var(--sec); border-top: 1px solid var(--sep); margin-top: 48px; }
+  footer a { color: var(--blue); text-decoration: none; }
+</style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="12,3 21,19 3,19" stroke="var(--blue)" stroke-width="2"/></svg>
+      <span>WinPrism</span>
+    </div>
+    <div class="nav-links">
+      <a href="https://github.com/Chim1394/WinPrism" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Chim1394/WinPrism/tree/main/docs/audits" target="_blank" rel="noopener" id="navAudits">实测记录</a>
+      <button class="btn-pill" id="langBtn" onclick="toggleLang()">EN</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1 id="hTitle">看清电脑里有什么在运行</h1>
+    <p id="hDesc"></p>
+    <div class="cta-row" id="ctaRow"></div>
+    <div class="meta-note" id="metaNote"></div>
+    <div class="meta-note" id="shaNote" style="margin-top:6px;word-break:break-all;"></div>
+  </section>
+
+  <section class="grid" id="featGrid"></section>
+
+  <section class="pledge">
+    <div class="pledge-box">
+      <h2 id="pTitle"></h2>
+      <div class="pledge-list" id="pList"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div id="disc" style="max-width:760px;margin:0 auto 14px;"></div>
+    Built by Ming Qi (<a href="https://github.com/Chim1394" target="_blank">Chim1394</a>) · Part of <a href="https://ashhub.app">ashhub.app</a> &amp; <a href="https://ashhub.cn">ashhub.cn</a> · GNU GPLv3
+  </footer>
+
+<script>
+const isCnHost = location.hostname.endsWith(".cn") || (navigator.language || "").toLowerCase().startsWith("zh");
+let lang = isCnHost ? "zh" : "en";
+
+const VERSION = "0.1.1";
+const ZIP_SIZE = "__ZIP_SIZE__";
+const ZIP_SHA256 = "__ZIP_SHA256__";
+
+const COPY = {
+  zh: {
+    navAudits: "实测记录",
+    hTitle: "看清电脑里有什么在运行",
+    hDesc: "开源（GPLv3）的 Windows 系统透明体检工具：把开机自启、后台服务、计划任务和内核驱动按“来自哪个软件”归类，用大白话说明每一项是什么。默认只读，修改前先备份，可以回滚。",
+    dlCn: "国内镜像下载",
+    dlGh: "GitHub Releases 下载",
+    viewSrc: "查看源代码",
+    metaNote: `v${VERSION} · Windows 10 / 11 (x64) · 便携免安装 · ${ZIP_SIZE} · 未代码签名，请校验 SHA-256`,
+    shaNote: `SHA-256: ${ZIP_SHA256}`,
+    feats: [
+      ["按来源归类", "自启、服务、计划任务、第三方内核驱动归到对应软件名下，显示版本与签名者。签名由 Windows 本机验证。"],
+      ["大白话说明", "每组配一两句话：这是什么、关掉会怎样。是否保留由你决定，工具不打分、不评价任何软件。"],
+      ["默认只读，可回滚", "体检不修改系统。要停用某项时逐项勾选，修改前自动备份，可在“备份回滚”里恢复。"],
+      ["默认保护", "关键系统服务与内核驱动不提供停用；硬件驱动、网银控件、你自己的 hosts 与防火墙规则默认折叠保护。"]
+    ],
+    pTitle: "请如实了解",
+    pledges: [
+      "联网：体检不联网、无遥测。唯一的联网动作是手动点击“检查更新”。",
+      "后台：不注册自启、不装服务、不装驱动。开启“安装提醒守卫”后才会驻留托盘，关闭即退出。",
+      "没有健康打分，没有“一键优化”，所有修改都需要你逐项确认。",
+      "不是安全软件，不能替代杀毒；文件透视只是静态特征参考。",
+      "不接软件推广，不放第三方广告；源代码以 GPLv3 公开。"
+    ],
+    disc: "页面及软件中出现的第三方软件名称与商标归各自权利人所有，WinPrism 与其没有关联。如发现说明有误，欢迎在 GitHub Issues 提出更正。"
+  },
+  en: {
+    navAudits: "Install-diff records",
+    hTitle: "See what is running on your Windows PC",
+    hDesc: "An open-source (GPLv3) Windows auditor that groups startup entries, services, scheduled tasks and kernel drivers by the software they belong to, with a plain-language note for each. Read-only by default; backs up before any change and can roll back.",
+    dlCn: "China mirror",
+    dlGh: "Download on GitHub Releases",
+    viewSrc: "View source (GPLv3)",
+    metaNote: `v${VERSION} · Windows 10 / 11 (x64) · portable · ${ZIP_SIZE} · not code-signed, please verify SHA-256`,
+    shaNote: `SHA-256: ${ZIP_SHA256}`,
+    feats: [
+      ["Grouped by origin", "Startup entries, services, tasks and third-party kernel drivers are listed under the software they belong to, with version and signer. Signatures are verified locally by Windows."],
+      ["Plain-language notes", "Each group says what it is and what happens if you turn it off. You decide; there are no scores and no opinions about any software."],
+      ["Read-only, reversible", "Audits change nothing. If you disable an item, a backup is made first and can be restored."],
+      ["Protected by default", "Critical Windows services and kernel drivers cannot be disabled; hardware drivers and your own hosts / firewall rules stay protected."]
+    ],
+    pTitle: "Plain facts",
+    pledges: [
+      "Network: audits are offline with no telemetry. The only request is the manual update check.",
+      "Background: no autostart, service or driver. It stays in the tray only while the optional install reminder is on.",
+      "No health score and no 'optimize all' button; every change needs your confirmation.",
+      "Not a security product; it does not replace antivirus software.",
+      "No sponsored software or third-party ads; source code is GPLv3."
+    ],
+    disc: "Third-party names and trademarks belong to their owners; WinPrism is not affiliated with them. Corrections are welcome via GitHub Issues."
+  }
+};
+
+function render() {
+  const c = COPY[lang];
+  document.getElementById("langBtn").textContent = lang === "zh" ? "EN" : "中文";
+  document.getElementById("navAudits").textContent = c.navAudits;
+  document.getElementById("hTitle").textContent = c.hTitle;
+  document.getElementById("hDesc").textContent = c.hDesc;
+  document.getElementById("metaNote").textContent = c.metaNote;
+  document.getElementById("pTitle").textContent = c.pTitle;
+  document.getElementById("shaNote").textContent = c.shaNote;
+  document.getElementById("disc").textContent = c.disc;
+
+  const ghUrl = "https://github.com/Chim1394/WinPrism/releases/latest";
+  const cnUrl = `https://soft.ashhub.cn/winprism/WinPrism-v${VERSION}-portable.zip`;
+  const cta = lang === "zh"
+    ? `<a class="btn-primary" href="${cnUrl}">${c.dlCn}</a><a class="btn-secondary" href="${ghUrl}" target="_blank" rel="noopener">${c.dlGh}</a>`
+    : `<a class="btn-primary" href="${ghUrl}" target="_blank" rel="noopener">${c.dlGh}</a><a class="btn-secondary" href="https://github.com/Chim1394/WinPrism" target="_blank" rel="noopener">${c.viewSrc}</a>`;
+  document.getElementById("ctaRow").innerHTML = cta;
+
+  document.getElementById("featGrid").innerHTML = c.feats.map(([t, d]) => `<div class="card"><h3>${t}</h3><p>${d}</p></div>`).join("");
+  document.getElementById("pList").innerHTML = c.pledges.map(p => `<div>${p}</div>`).join("");
+}
+
+function toggleLang() { lang = lang === "zh" ? "en" : "zh"; render(); }
+render();
+</script>
+</body>
+</html>

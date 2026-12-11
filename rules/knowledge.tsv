@@ -1,0 +1,122 @@
+# WinPrism 社区可扩展特征库 (TSV 格式: match_pattern \t section \t advice \t friendly_name \t plain_summary)
+# section 可选: CustomNetworkPolicy | BackgroundApps | DriversAndSecurity | NeedsReview
+# advice  可选: PreserveByDefault | OptionalDisable | KeepRecommended | InspectCarefully
+# 规则说明：只描述“这是什么、关掉会怎样”，不评价厂商、不劝卸载、不点名推荐替代品；按从上到下顺序匹配（不区分大小写）。写法规范见 docs/DEVELOPMENT.md「中性措辞」。
+
+# === 1. 本地自定义网络与授权许可服务 ===
+solidworks_flexnet_server	CustomNetworkPolicy	PreserveByDefault	SolidWorks 本地许可服务器 (FlexNet)	这是 SolidWorks 使用的本地 FlexNet 许可服务（lmgrd.exe），用于离线/局域网授权验证。若当前环境依赖此本地许可，禁用或删除会导致软件无法启动，默认保持保留。
+lmgrd.exe	CustomNetworkPolicy	PreserveByDefault	FlexNet 本地授权许可服务	这是大型工程软件（如 SolidWorks / Autodesk 等）使用的本地许可服务器进程。若软件依赖本地许可运行，删除后将无法启动；否则可按需禁用。
+
+# === 2. 常见软件的后台 / 自启 / 文件关联组件 ===
+360huabao	BackgroundApps	OptionalDisable	360 画报 / 壁纸组件	这是360 画报（锁屏/桌面壁纸）的后台程序。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+360softmgr	BackgroundApps	OptionalDisable	360 软件管家后台组件	这是360 软件管家的后台检测与更新提示组件。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+360se	BackgroundApps	OptionalDisable	360 安全浏览器后台组件	这是360 安全浏览器的后台预启动或更新组件。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+zhudongfangyu	BackgroundApps	OptionalDisable	360 主动防御服务（ZhuDongFangYu）	这是360 安全卫士的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+360netmon	BackgroundApps	OptionalDisable	360 安全卫士组件（含内核驱动）	这是360 安全卫士的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+西安欧思奇	BackgroundApps	OptionalDisable	360 安全卫士组件（含内核驱动）	该驱动文件（360netmon.sys）的数字签名者显示为“西安欧思奇软件有限公司”，在本项目的实测中随 360 安全卫士安装包一同安装（见 docs/audits/01-360-safe.md）。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+360box	BackgroundApps	OptionalDisable	360 安全卫士组件（含内核驱动）	这是360 安全卫士的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+360fsflt	BackgroundApps	OptionalDisable	360 安全卫士组件（含内核驱动）	这是360 安全卫士的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+360tray	BackgroundApps	OptionalDisable	360 安全卫士组件（含内核驱动）	这是360 安全卫士的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+qihoo	BackgroundApps	OptionalDisable	360 系列软件组件	这是奇虎 360 旗下软件的开机自启、后台服务或驱动组件。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+360safe	BackgroundApps	OptionalDisable	360 安全卫士组件（含内核驱动）	这是360 安全卫士的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+wpscloudsvr	BackgroundApps	OptionalDisable	WPS 云文档后台同步服务	这是WPS Office的云文档后台同步服务。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+wpsnotify	BackgroundApps	OptionalDisable	WPS 消息通知组件	这是WPS Office的消息通知后台进程。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+wpscenter	BackgroundApps	OptionalDisable	WPS 办公中心后台组件	这是WPS Office的办公中心后台预加载进程。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+ksolaunch	BackgroundApps	OptionalDisable	WPS 启动器与更新组件	这是WPS Office的后台自动更新组件。关闭后软件仍可正常使用，只是新版本需要手动检查更新；是否保留由你决定。
+2345.com	BackgroundApps	OptionalDisable	2345 系列软件组件	这是2345 旗下软件的后台组件或开机自启项。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+haozip	BackgroundApps	OptionalDisable	2345 好压压缩软件	这是2345 好压及其文件关联或后台组件。安装后它可能成为 .zip / .rar / .7z 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+360zip	BackgroundApps	OptionalDisable	360 压缩软件	这是360 压缩及其文件关联或后台组件。安装后它可能成为 .zip / .rar / .7z 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+kuaizip	BackgroundApps	OptionalDisable	快压（KuaiZip）压缩软件	这是快压及其文件关联或后台组件。安装后它可能成为 压缩包 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+quannengjieya	BackgroundApps	OptionalDisable	全能解压类压缩软件	这是这款第三方压缩软件及其文件关联或后台组件。安装后它可能成为 压缩包 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+解压缩全能王	BackgroundApps	OptionalDisable	解压缩全能王	这是解压缩全能王及其文件关联或后台组件。安装后它可能成为 压缩包 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+全能解压	BackgroundApps	OptionalDisable	全能解压	这是全能解压及其文件关联或后台组件。安装后它可能成为 压缩包 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+极速解压	BackgroundApps	OptionalDisable	极速解压	这是极速解压及其文件关联或后台组件。安装后它可能成为 压缩包 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+压缩大师	BackgroundApps	OptionalDisable	压缩大师	这是压缩大师及其文件关联或后台组件。安装后它可能成为 压缩包 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+好用压缩	BackgroundApps	OptionalDisable	好用压缩	这是好用压缩及其文件关联或后台组件。安装后它可能成为 压缩包 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+fastzip	BackgroundApps	OptionalDisable	FastZip 压缩软件	这是FastZip及其文件关联或后台组件。安装后它可能成为 压缩包 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+breezip	BackgroundApps	OptionalDisable	BreeZip 压缩软件	这是BreeZip及其文件关联或后台组件。安装后它可能成为 压缩包 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+winzip	BackgroundApps	OptionalDisable	WinZip 压缩软件	这是WinZip及其文件关联或后台组件。安装后它可能成为 压缩包 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+bandizip	BackgroundApps	OptionalDisable	Bandizip 压缩软件	这是Bandizip及其文件关联或后台组件。安装后它可能成为 压缩包 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+qqpcmgr	BackgroundApps	OptionalDisable	腾讯电脑管家组件（含内核驱动）	这是腾讯电脑管家的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+jinshanduba	BackgroundApps	OptionalDisable	金山毒霸组件（含内核驱动）	这是金山毒霸的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+duba	BackgroundApps	OptionalDisable	金山毒霸后台组件	这是金山毒霸的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+swiftpdf	BackgroundApps	OptionalDisable	迅捷 PDF 组件	这是迅捷 PDF及其文件关联或后台组件。安装后它可能成为 .pdf 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+xunjiepdf	BackgroundApps	OptionalDisable	迅捷 PDF 编辑器/转换器	这是迅捷 PDF及其文件关联或后台组件。安装后它可能成为 .pdf 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+hudun	BackgroundApps	OptionalDisable	互盾 / 迅捷系列后台组件	这是互盾（迅捷系列软件）的后台组件。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+jisupdf	BackgroundApps	OptionalDisable	极速 PDF 阅读器/编辑器	这是极速 PDF及其文件关联或后台组件。安装后它可能成为 .pdf 文件的默认打开方式，可在 Windows「设置 → 应用 → 默认应用」里按自己的习惯调整。
+kingshiper	BackgroundApps	OptionalDisable	金舟系列办公工具	这是金舟系列软件的后台组件。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+jinzhou	BackgroundApps	OptionalDisable	金舟系列办公工具	这是金舟系列软件的后台组件。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+foxit	BackgroundApps	OptionalDisable	福昕（Foxit）PDF 后台与更新服务	这是福昕 PDF的后台自动更新组件。关闭后软件仍可正常使用，只是新版本需要手动检查更新；是否保留由你决定。
+quark	BackgroundApps	OptionalDisable	夸克电脑版 / 夸克网盘组件	这是夸克电脑版 / 夸克网盘的开机自启项或后台更新程序。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+ucweb	BackgroundApps	OptionalDisable	夸克 / UC 浏览器后台组件	这是夸克 / UC 浏览器的后台自动更新组件。关闭后软件仍可正常使用，只是新版本需要手动检查更新；是否保留由你决定。
+drvceo	BackgroundApps	OptionalDisable	驱动总裁（DrvCeo）组件	这是驱动总裁的后台组件。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+sysceo	BackgroundApps	OptionalDisable	系统总裁 / 驱动总裁组件	这是系统总裁 / 驱动总裁的后台组件。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+mcafee	BackgroundApps	OptionalDisable	McAfee（迈克菲）安全软件组件	这是McAfee 安全软件的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+avast	BackgroundApps	OptionalDisable	Avast 安全软件组件	这是Avast 安全软件的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+avg technologies	BackgroundApps	OptionalDisable	AVG 安全软件组件	这是AVG 安全软件的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+norton	BackgroundApps	OptionalDisable	Norton（诺顿）安全套件组件	这是Norton 安全套件的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+ccleaner	BackgroundApps	OptionalDisable	CCleaner 后台监控与更新服务	这是CCleaner的后台监控与自动更新服务。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+iobit	BackgroundApps	OptionalDisable	IObit 系列工具组件	这是IObit 系列工具（Driver Booster / Advanced SystemCare 等）的后台组件或计划任务。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+adobe genuine	DriversAndSecurity	KeepRecommended	Adobe Genuine Service（Adobe 授权验证服务）	这是 Adobe 官方的 Adobe Genuine Service，用于验证本机 Adobe 软件的授权状态，是 Adobe 软件的组成部分。WinPrism 默认将其列为保留项，不提供禁用操作。
+armsvc.exe	BackgroundApps	OptionalDisable	Adobe Acrobat 自动更新服务	这是 Adobe Acrobat / Reader 的后台自动更新服务（armsvc.exe），用于静默检查 PDF 阅读器更新。禁用后不影响正常打开和编辑 PDF，只需偶尔手动更新。
+adobe acrobat	BackgroundApps	OptionalDisable	Adobe Acrobat PDF 组件	这是 Adobe 官方 Acrobat / Reader 的更新服务或 PDF 文件关联。若平时仅需轻量阅读 PDF，禁用其后台更新服务不影响正常使用。
+mihomo	BackgroundApps	OptionalDisable	Mihomo (Clash Meta) 网络代理内核	这是开源网络代理工具（FlClash / Clash Verge 等）使用的 Mihomo 代理核心服务。平时需要使用代理时请保留，不用时可按需关闭。
+ludashi	BackgroundApps	OptionalDisable	鲁大师后台组件	这是鲁大师的硬件监测后台服务。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+kingsoft	BackgroundApps	OptionalDisable	金山 / WPS 后台组件	这是金山软件（WPS Office 等）的云同步或更新后台服务。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+baidunetdisk	BackgroundApps	OptionalDisable	百度网盘后台服务	这是百度网盘的后台服务（YunUtilityService）。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+douyin	BackgroundApps	OptionalDisable	抖音电脑版后台更新服务	这是抖音电脑版的后台自动更新组件。关闭后软件仍可正常使用，只是新版本需要手动检查更新；是否保留由你决定。
+bytedance	BackgroundApps	OptionalDisable	字节跳动系软件后台组件	这是字节跳动旗下软件（抖音 / 剪映 / 飞书等）的后台自动更新组件。关闭后软件仍可正常使用，只是新版本需要手动检查更新；是否保留由你决定。
+wemeet	BackgroundApps	OptionalDisable	腾讯会议后台更新服务	这是腾讯会议的后台自动更新组件。关闭后软件仍可正常使用，只是新版本需要手动检查更新；是否保留由你决定。
+tencent	BackgroundApps	OptionalDisable	腾讯系软件后台组件	这是腾讯旗下软件（微信 / QQ / 腾讯会议等）的后台或更新组件。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+sogouinput	BackgroundApps	OptionalDisable	搜狗输入法后台服务	这是搜狗输入法的后台服务（SogouSvc.exe）与工具进程（SGTool），用于词库同步与组件维护。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+todesk	BackgroundApps	OptionalDisable	ToDesk 远程控制服务	这是ToDesk的远程控制后台服务，开机常驻以便远程连接这台电脑。平时不需要被远程连接时，可以关闭开机自启，用的时候再手动打开。
+hainan youqu	BackgroundApps	OptionalDisable	ToDesk 远程控制服务	这是ToDesk的远程控制后台服务，开机常驻以便远程连接这台电脑。平时不需要被远程连接时，可以关闭开机自启，用的时候再手动打开。
+sunlogin	BackgroundApps	OptionalDisable	向日葵远程控制服务	这是向日葵的远程控制后台服务，开机常驻以便远程连接这台电脑。平时不需要被远程连接时，可以关闭开机自启，用的时候再手动打开。
+awesun	BackgroundApps	OptionalDisable	向日葵远程控制（AweSun）服务	这是向日葵的远程控制后台服务，开机常驻以便远程连接这台电脑。平时不需要被远程连接时，可以关闭开机自启，用的时候再手动打开。
+上海贝锐	BackgroundApps	OptionalDisable	向日葵远程控制服务	这是向日葵 / 蒲公英的远程控制后台服务，开机常驻以便远程连接这台电脑。平时不需要被远程连接时，可以关闭开机自启，用的时候再手动打开。
+gameviewer	BackgroundApps	OptionalDisable	网易 UU 远程控制服务	这是网易 UU 远程（GameViewer）的远程控制后台服务，开机常驻以便远程连接这台电脑。平时不需要被远程连接时，可以关闭开机自启，用的时候再手动打开。
+googleupdater	BackgroundApps	OptionalDisable	Google Chrome 后台更新服务	这是Google Chrome的后台自动更新组件。关闭后软件仍可正常使用，只是新版本需要手动检查更新；是否保留由你决定。
+gupdate	BackgroundApps	OptionalDisable	Google 后台更新服务	这是Google 系软件的后台自动更新组件。关闭后软件仍可正常使用，只是新版本需要手动检查更新；是否保留由你决定。
+flclash	BackgroundApps	OptionalDisable	FlClash 网络代理辅助服务	这是你安装的代理工具 FlClash 的系统级网卡（TUN）辅助服务。如果平时要用代理上外网，请保留它；不用时可手动关闭。
+tailscale	BackgroundApps	OptionalDisable	Tailscale 内网穿透组网服务	这是 Tailscale 虚拟局域网的后台服务，用于让你在外随时连回家里或公司的设备。如果有远程组网需求请保留，不用时可关闭。
+docker	BackgroundApps	OptionalDisable	Docker 容器引擎服务	这是程序员常用的 Docker 容器后台服务，用来在本地跑隔离的软件环境。不写代码跑容器时关闭开机自启能省下不少内存。
+openai	BackgroundApps	OptionalDisable	OpenAI Codex 本地开发沙盒服务	这是 OpenAI 编程工具安装的本地沙盒执行服务，供 AI 编程助手安全运行命令使用。平时在用相关 AI 工具就保留。
+anthropic	BackgroundApps	OptionalDisable	Claude 桌面端协作服务	这是 Anthropic Claude 桌面客户端安装的后台协作服务。平时在用 Claude 客户端就保留即可。
+virtualbox	BackgroundApps	OptionalDisable	VirtualBox 虚拟机后台服务	这是 Oracle VirtualBox 虚拟机软件的后台管理服务（VBoxSDS）。只要你还在这台电脑上跑虚拟机测试，请保持保留。
+vbox	BackgroundApps	OptionalDisable	VirtualBox 虚拟机组件	这是 Oracle VirtualBox 虚拟机软件的后台服务或虚拟网卡/USB 驱动。只要你仍在使用虚拟机，请保持保留。
+unity technologies	BackgroundApps	OptionalDisable	Unity 游戏引擎本地缓存加速服务	这是 Unity 引擎的本地资源加速服务（Accelerator），用来加快游戏项目编译导入。平时做游戏开发建议保留，不做开发时可关。
+johannes schindelin	BackgroundApps	KeepRecommended	Git 代码版本工具（右键菜单）	这是程序员必备的 Git for Windows 工具，给你的资源管理器加上了“Git Bash / Git GUI”右键菜单，平时不占内存，开发者建议保留。
+7-zip	BackgroundApps	KeepRecommended	7-Zip 开源解压缩工具	这是开源解压缩软件 7-Zip（Igor Pavlov 出品），仅注册了右键菜单或文件关联，没有后台常驻进程。
+7zfm.exe	BackgroundApps	KeepRecommended	7-Zip 开源解压缩工具	这是开源解压缩软件 7-Zip，仅注册了右键菜单或文件关联，没有后台常驻进程。
+nanazip	BackgroundApps	KeepRecommended	NanaZip 开源解压工具	这是基于 7-Zip 的开源解压工具 NanaZip（适配 Windows 11 右键菜单），没有后台常驻进程。
+notepad++	BackgroundApps	KeepRecommended	Notepad++ 开源文本编辑器	这是轻量级开源代码与文本编辑器（仅添加右键编辑菜单），无后台常驻进程，推荐放心保留。
+voidtools	BackgroundApps	KeepRecommended	Everything 本地文件搜索	这是 voidtools 出品的本地文件搜索工具 Everything，通过索引服务实现快速检索，可按需保留。
+everything.exe	BackgroundApps	KeepRecommended	Everything 本地文件搜索	这是本地文件搜索工具 Everything（voidtools），常用本地搜索可保留。
+videolan	BackgroundApps	KeepRecommended	VLC 开源多媒体播放器	这是 VideoLAN 的开源播放器 VLC，没有后台常驻进程。
+sumatrapdf	BackgroundApps	KeepRecommended	SumatraPDF 开源阅读器	这是开源的 PDF/EPUB 阅读器 SumatraPDF，没有后台常驻进程。
+visual studio code	BackgroundApps	KeepRecommended	Visual Studio Code 代码编辑器	这是微软开源代码编辑器（右键菜单扩展），平时不占后台内存，开发者建议保留。
+valve	BackgroundApps	OptionalDisable	Steam 游戏平台客户端	这是Steam 游戏平台的开机自启项或服务组件。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+windows media player	BackgroundApps	OptionalDisable	Windows 媒体库网络共享服务	这是 Windows 老版自带的局域网媒体共享服务，现代用户几乎用不到，关闭不影响看视频听歌。
+
+# === 3. 硬件驱动 / 电脑控制中心 / 网银U盾安全控件 ===
+realtek	DriversAndSecurity	KeepRecommended	瑞昱（Realtek）声卡/网卡驱动服务	这是电脑主板自带的声卡或网卡官方后台驱动服务。千万别乱删，关掉可能导致电脑没声音、耳机插上没反应或网络异常。
+inpoutx64	DriversAndSecurity	KeepRecommended	InpOutx64 硬件端口访问驱动（Red Fox）	这是硬件控温、风扇调速或 RGB 灯效工具（如 OpenRGB、FanControl、笔记本控制中心等）常用的底层硬件 I/O 驱动（Red Fox UK 签名）。若正在使用相关硬件监控或调速工具请保留。
+red fox uk	DriversAndSecurity	KeepRecommended	InpOutx64 硬件端口访问驱动（Red Fox）	这是硬件风扇调速、传感器监测或 RGB 灯效软件依赖的通用底层端口驱动（inpoutx64.sys）。若电脑装有硬件控制中心或灯效工具请保持保留。
+nvidia	DriversAndSecurity	KeepRecommended	英伟达（NVIDIA）显卡驱动与帧率服务	这是 NVIDIA 显卡的官方后台服务，负责显卡特性支持与性能监测。建议保留以保证游戏和图形渲染正常。
+intel corporation	DriversAndSecurity	KeepRecommended	英特尔（Intel）芯片组/网卡/核显官方驱动	这是英特尔官方硬件驱动组件，保障主板、无线网卡或核显正常运行，建议保留。
+logitech	DriversAndSecurity	KeepRecommended	罗技（Logitech）键鼠驱动与更新服务	这是罗技外设（Logi Options+）的官方驱动后台，用来支持自定义按键和鼠标手势。如果正在用罗技键鼠，建议保留。
+logidownloadassistant	DriversAndSecurity	OptionalDisable	罗技驱动下载助手	这是罗技官方的驱动安装引导助手，装完外设驱动后平时基本用不到，可按需关闭开机自启。
+aistone	DriversAndSecurity	KeepRecommended	机械革命笔记本控制中心与售后组件	这是机械革命（Mechrevo）电脑原厂自带的散热风扇、性能模式切换及售后诊断服务。如果平时要调风扇和性能模式，请保留控制中心；纯售后弹窗服务可按需关闭。
+mechrevo	DriversAndSecurity	KeepRecommended	机械革命原厂售后/控制服务	这是机械革命电脑自带的原厂服务组件，负责硬件控制或售后检测。散热控制相关建议保留，纯售后提示可按需关闭。
+hikrobot	DriversAndSecurity	KeepRecommended	海康机器人工业相机（MVS）服务	这是海康威视工业相机/机器视觉软件（MVS）的后台日志服务。如果你平时做硬件视觉采集开发，请保留；不再连接相机时可关闭。
+bonjour	DriversAndSecurity	KeepRecommended	苹果 Bonjour 局域网发现服务	这是苹果 iTunes / 打印机常用的局域网设备发现服务（mDNSResponder），占用极低，家里有苹果设备或局域网打印机建议保留。
+mdnsresponder	DriversAndSecurity	KeepRecommended	苹果 Bonjour 局域网发现服务	这是苹果局域网设备发现服务（mDNSResponder），占用极低，家里有苹果设备或局域网打印机建议保留。
+pace anti-piracy	DriversAndSecurity	KeepRecommended	iLok 音频插件授权服务（PACE）	这是音乐制作软件/专业音频插件使用的官方授权服务（PACE/iLok）。依赖 iLok 的插件需要它才能加载，请保留。
+ilok	DriversAndSecurity	KeepRecommended	iLok 音频插件授权驱动	这是专业音频插件使用的 iLok 授权驱动。依赖 iLok 的插件需要它才能加载，请保留。
+watchdata	DriversAndSecurity	KeepRecommended	握奇（Watchdata）银行 U 盾安全驱动	这是网银 U 盾（如民生银行）必需的硬件加密安全驱动，后台常驻用来识别 U 盾。如果这台电脑要登网银转账，千万别删；彻底不用网银可卸载。
+feitian	DriversAndSecurity	KeepRecommended	飞天诚信银行 U 盾安全控件	这是国内多家银行（如民生银行）网银 U 盾使用的硬件安全驱动。要在这台电脑插 U 盾办业务请保留。
+恒宝	DriversAndSecurity	KeepRecommended	恒宝银行 U 盾安全控件	这是银行网银 U 盾（如民生银行）配套的硬件证书驱动。使用网银时必需，彻底不用该网银时可卸载。
+cmbc	DriversAndSecurity	KeepRecommended	民生银行网银安全助手	这是中国民生银行的网银安全控件与 U 盾管理工具。平时用民生银行网银请保留，不用可完整卸载。
+china financial certification	DriversAndSecurity	KeepRecommended	中国金融认证中心（CFCA）网银证书控件	这是国内各大银行（如中国银行）通用的官方金融安全证书服务，保障网银密码输入和 U 盾签名安全。用网银请保留。
+中金金融认证中心	DriversAndSecurity	KeepRecommended	中国金融认证中心（CFCA）网银安全服务	这是中国银行等网银必需的官方安全认证后台服务，用网银请保留。
+securityhealthsystray	DriversAndSecurity	KeepRecommended	Windows 自带安全中心托盘图标	这是微软 Windows Defender 杀毒软件的系统托盘图标，属于系统原生安全组件，建议保留。
