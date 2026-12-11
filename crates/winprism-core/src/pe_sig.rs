@@ -129,6 +129,45 @@ pub fn inspect_signature(path: &Path) -> SignatureInfo {
     }
 }
 
+/// Microsoft publishers that sign THIRD-PARTY drivers after attestation / compatibility testing.
+/// A file signed by one of these is integrity-verified, but the signer is NOT the vendor and the
+/// file is NOT a Windows component.
+pub fn is_attestation_publisher(name: &str) -> bool {
+    let l = name.to_lowercase();
+    l.contains("windows hardware compatibility publisher")
+        || l.contains("early launch anti-malware publisher")
+        || l.contains("windows third party component")
+}
+
+/// Decides which publisher name attribution may use, given the Windows-verified signer and the
+/// vendor name the certificate data merely claims.
+/// - Not verified                       -> None (never trust a claimed name).
+/// - Verified, ordinary signer          -> that signer.
+/// - Verified, Microsoft attestation    -> the claimed vendor name as a grouping hint, unless it
+///   claims to be Microsoft (a third-party driver must never be grouped as a Windows component).
+pub fn publisher_for_attribution(verified_signer: Option<&str>, declared: Option<&str>) -> Option<String> {
+    let signer = verified_signer?;
+    if !is_attestation_publisher(signer) {
+        return Some(signer.to_string());
+    }
+    let hint = declared?;
+    let l = hint.to_lowercase();
+    if l.contains("microsoft") || l.contains("windows") {
+        return None;
+    }
+    Some(hint.to_string())
+}
+
+/// Publisher name for attribution and grouping (see `publisher_for_attribution`).
+pub fn attribution_publisher(path: &Path) -> Option<String> {
+    let info = inspect_signature(path);
+    if !info.verified {
+        return None;
+    }
+    let declared = declared_signer_cn_unverified(path);
+    publisher_for_attribution(info.signer.as_deref(), declared.as_deref())
+}
+
 /// Returns the signer name ONLY when Windows has verified the embedded signature.
 /// This is the function attribution / protection logic must use.
 pub fn extract_pe_signer_cn(path: &Path) -> Option<String> {
@@ -444,6 +483,24 @@ mod sig_tests {
         assert!(!info.verified, "forged certificate blob must not verify");
         assert_eq!(extract_pe_signer_cn(&path), None);
         let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn attested_third_party_drivers_are_never_treated_as_microsoft() {
+        let whcp = "Microsoft Windows Hardware Compatibility Publisher";
+        assert!(is_attestation_publisher(whcp));
+        assert!(is_attestation_publisher("Microsoft Windows Early Launch Anti-malware Publisher"));
+        assert!(!is_attestation_publisher("Microsoft Windows"));
+        assert!(!is_attestation_publisher("Microsoft Corporation"));
+        // Ordinary verified signer is used as-is.
+        assert_eq!(publisher_for_attribution(Some("Example Vendor Ltd."), Some("Other")).as_deref(), Some("Example Vendor Ltd."));
+        // Attested driver: group by the vendor name in the certificate data, never by Microsoft.
+        assert_eq!(publisher_for_attribution(Some(whcp), Some("Example Vendor Ltd.")).as_deref(), Some("Example Vendor Ltd."));
+        assert_eq!(publisher_for_attribution(Some(whcp), Some("Microsoft Corporation")), None);
+        assert_eq!(publisher_for_attribution(Some(whcp), Some(whcp)), None);
+        assert_eq!(publisher_for_attribution(Some(whcp), None), None);
+        // Unverified files never get a publisher.
+        assert_eq!(publisher_for_attribution(None, Some("Example Vendor Ltd.")), None);
     }
 
     #[test]

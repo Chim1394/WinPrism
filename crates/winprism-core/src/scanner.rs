@@ -3,7 +3,7 @@
 //! to scan the entire system with full-chain liveness checks in ~1-3 seconds.
 
 use crate::model::{ChangeCategory, ItemRuntimeState, SystemChange};
-use crate::pe_sig::extract_pe_signer_cn;
+use crate::pe_sig::attribution_publisher;
 use crate::win_reg::{RegKey, RegValue, HKEY_LOCAL_MACHINE};
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -756,7 +756,7 @@ fn lookup_signer(
     if let Some(cached) = sig_cache.get(&key) {
         return cached.clone();
     }
-    let cn = extract_pe_signer_cn(Path::new(exe));
+    let cn = attribution_publisher(Path::new(exe));
     sig_cache.insert(key, cn.clone());
     cn
 }
@@ -768,7 +768,6 @@ fn is_microsoft_publisher(pub_hint: &Option<String>) -> bool {
             let l = s.to_lowercase();
             l.contains("microsoft")
                 || l.contains("windows production pca")
-                || l.contains("windows hardware compatibility")
                 || l.contains("windows component publisher")
         })
         .unwrap_or(false)

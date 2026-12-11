@@ -10,10 +10,11 @@ lmgrd.exe	CustomNetworkPolicy	PreserveByDefault	FlexNet 本地授权许可服务
 # === 2. 常见软件的后台 / 自启 / 文件关联组件 ===
 360huabao	BackgroundApps	OptionalDisable	360 画报 / 壁纸组件	这是360 画报（锁屏/桌面壁纸）的后台程序。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
 360softmgr	BackgroundApps	OptionalDisable	360 软件管家后台组件	这是360 软件管家的后台检测与更新提示组件。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
-360se	BackgroundApps	OptionalDisable	360 安全浏览器后台组件	这是360 安全浏览器的后台预启动或更新组件。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+360se.exe	BackgroundApps	OptionalDisable	360 安全浏览器后台组件	这是360 安全浏览器的后台预启动或更新组件。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
+360se6	BackgroundApps	OptionalDisable	360 安全浏览器后台组件	这是360 安全浏览器的后台预启动或更新组件。关闭它的开机自启或后台常驻后，仍可手动打开软件正常使用；是否保留由你决定。
 zhudongfangyu	BackgroundApps	OptionalDisable	360 主动防御服务（ZhuDongFangYu）	这是360 安全卫士的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
 360netmon	BackgroundApps	OptionalDisable	360 安全卫士组件（含内核驱动）	这是360 安全卫士的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
-西安欧思奇	BackgroundApps	OptionalDisable	360 安全卫士组件（含内核驱动）	该驱动文件（360netmon.sys）的数字签名者显示为“西安欧思奇软件有限公司”，在本项目的实测中随 360 安全卫士安装包一同安装（见 docs/audits/01-360-safe.md）。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
+西安欧思奇	BackgroundApps	OptionalDisable	360 安全卫士组件（含内核驱动）	该驱动文件（360netmon.sys）经微软硬件兼容性签名，其证书数据中的厂商名称为“西安欧思奇软件有限公司”，在本项目的实测中随 360 安全卫士安装包一同安装（见 docs/audits/01-360-safe.md）。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
 360box	BackgroundApps	OptionalDisable	360 安全卫士组件（含内核驱动）	这是360 安全卫士的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
 360fsflt	BackgroundApps	OptionalDisable	360 安全卫士组件（含内核驱动）	这是360 安全卫士的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。
 360tray	BackgroundApps	OptionalDisable	360 安全卫士组件（含内核驱动）	这是360 安全卫士的后台服务、自启项或内核驱动，属于该安全软件实时防护功能的组成部分。如不再使用，请通过其官方卸载程序移除；WinPrism 不会直接禁用内核驱动。

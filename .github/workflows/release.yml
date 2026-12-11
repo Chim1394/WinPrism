@@ -26,7 +26,7 @@ jobs:
       - name: Strip build-machine paths from binaries
         shell: pwsh
         run: |
-          "RUSTFLAGS=--remap-path-prefix=$($env:USERPROFILE)=~ --remap-path-prefix=$($env:GITHUB_WORKSPACE)=." >> $env:GITHUB_ENV
+          "RUSTFLAGS=-C target-feature=+crt-static --remap-path-prefix=$($env:USERPROFILE)=~ --remap-path-prefix=$($env:GITHUB_WORKSPACE)=." >> $env:GITHUB_ENV
       - name: Lint (warnings are errors)
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Run safety tests
@@ -47,6 +47,7 @@ jobs:
           Copy-Item "README.md" "$dir/"
           foreach ($exe in "winprism.exe", "winprism-gui.exe") {
             $text = [System.Text.Encoding]::GetEncoding(28591).GetString([System.IO.File]::ReadAllBytes("$dir/$exe"))
+            if ($text.Contains("VCRUNTIME140")) { throw "$exe depends on the VC++ runtime; it must be linked statically." }
             # Tauri embeds the crate directory (no user name in it on CI); a user-profile path must never ship.
             if ($text -match 'C:\\Users\\(?!Public)') { throw "$exe still contains a user-profile build path." }
           }
