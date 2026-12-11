@@ -6,7 +6,7 @@ Each record is produced the same way: on a **clean Windows VM snapshot**, run `w
 
 | # | 软件 / Software | 版本 / Version | 系统 / OS | 内核驱动 | 服务 | 自启 / 计划任务 | 默认打开方式变化 | 记录 |
 |---|---|---|---|---:|---:|---|---|---|
-| 01 | 360 安全卫士 / 360 Safe | `13.0.1.2006` | Win11 | 6 | 2 | 1 自启 | — | [01-360-safe.md](01-360-safe.md) |
+| 01 | 360 安全卫士 / 360 Safe | `13.0.1.2006` | Win11 | 8 | 2 | 1 自启 | — | [01-360-safe.md](01-360-safe.md) |
 | 02 | WPS Office | `12.1.0.29690` | Win10 + Win11 | 0 | 1 | 2 任务 | `.pdf`（Win10） | [02-wps-office.md](02-wps-office.md) |
 | 03 | 百度网盘 / Baidu Netdisk | `8.11.2.101` | Win11 | 0 | 1 | 1 自启 | — | [03-baidu-netdisk.md](03-baidu-netdisk.md) |
 | 04 | 搜狗输入法 / Sogou Input | `16.11.0.6387` | Win11 | 0 | 1 | 1 自启 | — | [04-sogou-input.md](04-sogou-input.md) |
