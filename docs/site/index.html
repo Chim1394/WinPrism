@@ -80,6 +80,8 @@ const isCnHost = location.hostname.endsWith(".cn") || (navigator.language || "")
 let lang = isCnHost ? "zh" : "en";
 
 const VERSION = "0.1.1";
+// Set to true only after the SAME CI-built zip is on the mirror (see docs/DEVELOPMENT.md, section 6).
+const MIRROR_READY = false;
 const ZIP_SIZE = "1.62 MB";
 const ZIP_SHA256 = "71F6735AFB0A3E046B461C038BAAFA973BA91E68B7B2D4E55CACC2B4E50B4DD0";
 
@@ -149,7 +151,7 @@ function render() {
 
   const ghUrl = "https://github.com/Chim1394/WinPrism/releases/latest";
   const cnUrl = `https://soft.ashhub.cn/winprism/WinPrism-v${VERSION}-portable.zip`;
-  const cta = lang === "zh"
+  const cta = (lang === "zh" && MIRROR_READY)
     ? `<a class="btn-primary" href="${cnUrl}">${c.dlCn}</a><a class="btn-secondary" href="${ghUrl}" target="_blank" rel="noopener">${c.dlGh}</a>`
     : `<a class="btn-primary" href="${ghUrl}" target="_blank" rel="noopener">${c.dlGh}</a><a class="btn-secondary" href="https://github.com/Chim1394/WinPrism" target="_blank" rel="noopener">${c.viewSrc}</a>`;
   document.getElementById("ctaRow").innerHTML = cta;
