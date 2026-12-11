@@ -1,8 +1,8 @@
 # WinPrism
 
-> 开源的 Windows 系统透明体检工具：把开机自启、后台服务、计划任务、内核驱动按“来自哪个软件”归好类，用大白话说明每一项是什么，改之前先备份、随时可回滚。
+> **看清谁动了你的电脑。** 开源、免安装的 Windows 系统透明体检工具，专治流氓软件、全家桶和各种赖着不走的后台：把开机自启、后台服务、计划任务、Ring 0 内核驱动一项项揪出来，告诉你是哪个软件干的。想关就关，改之前自动备份，随时回滚。
 >
-> An open-source, read-only-by-default Windows auditor that groups startup entries, services, scheduled tasks and kernel drivers by the software they belong to, explains each in plain language, and backs up before every change.
+> **See what changed your Windows.** An open-source, portable Windows auditor built to fight bloatware and background junk that will not leave. It digs out startup entries, services, scheduled tasks and Ring 0 kernel drivers, and tells you which software put them there. Read-only by default; every change is backed up first and can be rolled back.
 
 **[⬇ 下载 / Download](https://github.com/Chim1394/WinPrism/releases/latest)** · [国内镜像下载页](https://ashhub.cn/winprism/) · [English](#english) · [中文说明](#中文说明) · [开发规范](docs/DEVELOPMENT.md)
 
