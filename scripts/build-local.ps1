@@ -3,7 +3,7 @@
 # 产物仅供自己试用。官方发行包只使用 GitHub Actions 构建的那一份（见 docs/DEVELOPMENT.md 第 6 节）。
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
-$env:RUSTFLAGS = "--remap-path-prefix=$($env:USERPROFILE)=~ --remap-path-prefix=$repo=."
+$env:RUSTFLAGS = "-C target-feature=+crt-static --remap-path-prefix=$($env:USERPROFILE)=~ --remap-path-prefix=$repo=."
 Push-Location $repo
 try {
     cargo build --release --workspace

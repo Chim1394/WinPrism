@@ -215,7 +215,7 @@ fn infer_unknown_group(
     };
 
     let pub_note = match publisher {
-        Some(p) if !p.is_empty() => format!("数字签名已由 Windows 验证，签名者为【{}】", p),
+        Some(p) if !p.is_empty() => format!("文件签名已通过 Windows 验证，签名信息中的发布者为【{}】", p),
         _ => "没有通过 Windows 验证的内嵌数字签名（系统自带文件多为目录签名，属正常情况；也可能是开源小工具、老驱动或残留项）".to_string(),
     };
 

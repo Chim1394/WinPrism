@@ -23,7 +23,7 @@
 | :--- | :--- | :--- |
 | 联网 | 体检、隐私审计、文件透视全程不联网。**唯一**的联网动作是桌面版「关于 → 检查更新」，用户点击才发生，只请求版本号。`repair-os` 会调用微软 DISM，DISM 自己可能访问 Windows Update。 | “100% 离线”“零联网”“绝不联网” |
 | 后台驻留 | 不注册自启、不装服务、不装驱动。未开启守卫时关窗即退出。**开启守卫后**关窗是缩到托盘继续运行。 | “零驻留”“关窗零残留”（不加条件） |
-| 数字签名 | 由 Windows 本机接口 `WinVerifyTrust` 验证内嵌签名，不查吊销（保持不联网）。只有目录签名的文件显示为“无内嵌签名”。 | “离线解析证书即可判断可信”“签名可信” |
+| 数字签名 | 由 Windows 本机接口 `WinVerifyTrust` 验证内嵌签名，不查吊销（保持不联网）。第三方驱动多为微软硬件兼容性签名，此时厂商名取自证书数据，只用于归类。只有目录签名的文件显示为“无内嵌签名”。 | “离线解析证书即可判断可信”“签名可信” |
 | 文件透视 | 静态特征参考：哈希、签名、熵、导入的 API 名称。 | “查毒”“检测木马”“高危/恶意”等定性结论 |
 | 守卫 | 只提醒，不拦截、不删除。内置规则只认“下载器式安装程序”这种通用形态；其余靠用户自己写的 `rules\guard.tsv`。 | “拦截某某软件”“防流氓” |
 | 性能 | 不写具体秒数和“秒开”。机器不同差别很大。 | “3 秒完成”“0.1 秒退出” |
@@ -69,6 +69,7 @@ WinPrism 会显示大量第三方软件的名字，所以措辞本身就是风�
 
 1. **启动系统工具只有一种方式**：`winprism_core::sys::system_command("reg")`。它用 System32 绝对路径并隐藏窗口。**禁止** `Command::new("reg")` 这类裸名字调用（便携版会被同目录的假程序顶替）。
 2. **信任判断只认 Windows 验证过的签名**：归因、保护名单、风险判定只用 `pe_sig::extract_pe_signer_cn` / `inspect_signature().verified`。`declared_signer_cn_unverified` 只能用于展示，且必须标明“未验证”。
+   **经微软硬件兼容性签名的第三方驱动不是微软组件**：这类文件的验证签名者是 `Microsoft Windows Hardware Compatibility Publisher`，归类一律走 `pe_sig::attribution_publisher`，不得因为名字里有 Microsoft 就当成系统文件跳过（测试 `attested_third_party_drivers_are_never_treated_as_microsoft`）。
 3. **回滚范围受限**：只接受 `%LOCALAPPDATA%\WinPrism\backups` 的直接子目录，必须有 `manifest.json`，`.reg` 里每个节都必须在白名单范围内（`validate_backup_reg_scope`）。新增可回滚的操作时，同步扩充白名单和测试。
 4. **先备份再修改**：任何写注册表、改服务、改任务的操作，先落备份，备份失败就不做。
 5. **保护名单不能缩水**：关键系统服务、内核驱动、System32 自带服务不提供停用。
@@ -110,6 +111,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 ```
 
 - 编译器版本固定在 `rust-toolchain.toml`（CI 用同一版本），避免新版本新增的检查规则让构建时好时坏。升级版本单独提 PR，并在本机先跑通上面两条命令。
+- **动了扫描、归因或验签逻辑，发版前必须在虚拟机快照里跑一次体检，与上一版结果逐组对比**（v0.1.1 曾因缺这一步漏报了经微软签名的第三方驱动）。
 - 改了安全相关逻辑（第 3 节任意一条）必须带测试，测试名写清它守的是哪条规矩。
 - 改了 `rules/knowledge.tsv`：`cargo test` 里的格式校验必须通过，并按第 2 节自查措辞。
 - 改了 `crates/winprism-gui/ui/index.html` 或 `web_ui.rs` 里的脚本：提取 `<script>` 用 `node --check` 过一遍语法。
@@ -125,10 +127,11 @@ cargo clippy --workspace --all-targets -- -D warnings
 1. 改版本号：`Cargo.toml` 的 `workspace.package.version` 与 `crates/winprism-gui/tauri.conf.json` 的 `version`，两处一致；`cargo build` 更新 `Cargo.lock`。
 2. 更新 `docs/ROADMAP.md` 与官网页面里的版本号（哈希先留空）。
 3. 合并到 `main`，CI 全绿后打标签 `vX.Y.Z` 并推送。`release.yml` 自动构建、打包、生成 `SHA256SUMS.txt`、发布 Release。
-4. 从 Release 下载 zip，本机复算 SHA-256，与 `SHA256SUMS.txt` 一致。解压后检查：不含 `C:\Users\` 之类的构建路径；文件清单与上一版预期一致。
-5. **把这同一个 zip 原样**传到国内镜像，更新镜像上的 `latest.json`（`version`、`sha256` 与 Release 完全相同）。
-6. 更新两个官网页面（`docs/site/index.html` 是唯一源文件）里的版本号、大小、SHA-256、下载链接，然后部署。
-7. 发布后实测四处：Release 页、镜像 zip、`latest.json`、两个官网，哈希与版本全部一致才算发布完成。
+4. **在干净的虚拟机快照里实际运行发行包里的两个程序**（桌面版点一遍、命令行跑一次 `scan`）。干净系统没有 VC++ 运行库等开发环境组件，本机能跑不代表用户能跑。
+5. 从 Release 下载 zip，本机复算 SHA-256，与 `SHA256SUMS.txt` 一致。解压后检查：不含 `C:\Users\` 之类的构建路径；文件清单与上一版预期一致。
+6. **把这同一个 zip 原样**传到国内镜像，更新镜像上的 `latest.json`（`version`、`sha256` 与 Release 完全相同）。
+7. 更新两个官网页面（`docs/site/index.html` 是唯一源文件）里的版本号、大小、SHA-256、下载链接，然后部署。
+8. 发布后实测四处：Release 页、镜像 zip、`latest.json`、两个官网，哈希与版本全部一致才算发布完成。
 
 任何一处对不上，都当作事故处理：先下线不一致的那份，再查原因。
 

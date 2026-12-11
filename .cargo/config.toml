@@ -1,0 +1,6 @@
+# Link the C runtime statically so the portable exes start on a clean Windows
+# without the Visual C++ Redistributable (v0.1.1 CLI failed with 0xC0000135 there).
+# NOTE: a RUSTFLAGS environment variable overrides this file, so release.yml and
+# scripts/build-local.ps1 repeat the flag.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
