@@ -72,6 +72,11 @@
 
   <footer>
     <div id="disc" style="max-width:760px;margin:0 auto 14px;"></div>
+    <details style="max-width:760px;margin:0 auto 14px;">
+      <summary id="supSum" style="cursor:pointer;color:var(--blue);"></summary>
+      <p id="supNote" style="margin:10px auto;"></p>
+      <img src="donate-wechat.png" alt="WeChat tip code" width="220" height="220" loading="lazy" style="border-radius:12px;">
+    </details>
     Built by Ming Qi (<a href="https://github.com/Chim1394" target="_blank">Chim1394</a>) · Part of <a href="https://ashhub.app">ashhub.app</a> &amp; <a href="https://ashhub.cn">ashhub.cn</a> · GNU GPLv3
   </footer>
 
@@ -81,9 +86,9 @@ let lang = isCnHost ? "zh" : "en";
 
 const VERSION = "0.1.2";
 // Set to true only after the SAME CI-built zip is on the mirror (see docs/DEVELOPMENT.md, section 6).
-const MIRROR_READY = false;
-const ZIP_SIZE = "__ZIP_SIZE__";
-const ZIP_SHA256 = "__ZIP_SHA256__";
+const MIRROR_READY = true;
+const ZIP_SIZE = "1.67 MB";
+const ZIP_SHA256 = "45C18E4AB2FA9B27875B59A4EDD9575CEB5DB4AE8891046B2FDEAD5118B8A183";
 
 const COPY = {
   zh: {
@@ -109,6 +114,8 @@ const COPY = {
       "不是安全软件，不能替代杀毒；文件透视只是静态特征参考。",
       "不接软件推广，不放第三方广告；源代码以 GPLv3 公开。"
     ],
+    supSum: "自愿支持这个项目",
+    supNote: "WinPrism 免费、开源、无广告。赞赏完全自愿，不影响任何功能，也不对应任何回报。微信扫码：",
     disc: "页面及软件中出现的第三方软件名称与商标归各自权利人所有，WinPrism 与其没有关联。如发现说明有误，欢迎在 GitHub Issues 提出更正。"
   },
   en: {
@@ -134,6 +141,8 @@ const COPY = {
       "Not a security product; it does not replace antivirus software.",
       "No sponsored software or third-party ads; source code is GPLv3."
     ],
+    supSum: "Support this project (optional)",
+    supNote: "WinPrism is free, open source and ad-free. Tips are entirely voluntary and unlock nothing. WeChat tip code (mainland China):",
     disc: "Third-party names and trademarks belong to their owners; WinPrism is not affiliated with them. Corrections are welcome via GitHub Issues."
   }
 };
@@ -148,6 +157,8 @@ function render() {
   document.getElementById("pTitle").textContent = c.pTitle;
   document.getElementById("shaNote").textContent = c.shaNote;
   document.getElementById("disc").textContent = c.disc;
+  document.getElementById("supSum").textContent = c.supSum;
+  document.getElementById("supNote").textContent = c.supNote;
 
   const ghUrl = "https://github.com/Chim1394/WinPrism/releases/latest";
   const cnUrl = `https://soft.ashhub.cn/winprism/WinPrism-v${VERSION}-portable.zip`;

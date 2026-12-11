@@ -121,6 +121,20 @@ cargo build --release --workspace
 - 如果你认为某条说明或实测记录不准确（包括软件厂商），请在 [Issues](https://github.com/Chim1394/WinPrism/issues) 提出并附上依据，核实后会更正或撤下。
 - WinPrism reports local system state and changes nothing without explicit user action. It is provided "as is" without warranty (GPLv3 §15–16). Third-party names and trademarks belong to their owners and are used only to identify what was found on the system; WinPrism is not affiliated with or endorsed by them. Corrections are welcome via Issues.
 
+## 开发说明 / How this was built
+
+本项目的代码由作者借助 AI 编码助手完成：v0.1.0 及之前使用 Google Gemini 4 Neon，v0.1.1 起使用 Anthropic Claude。作者负责需求、取舍、测试与发布，并对项目内容负责。
+
+The code was written by the author with AI coding assistants: Google Gemini 4 Neon up to v0.1.0, and Anthropic Claude from v0.1.1 on. The author sets the requirements, makes the decisions, tests and releases, and is responsible for the project.
+
+## 支持这个项目 / Support
+
+WinPrism 免费、开源，没有广告和推广。如果它帮到了你，可以自愿请作者喝杯水；不赞赏也完全不影响任何功能，赞赏不对应任何回报或服务承诺。
+
+<img src="docs/site/donate-wechat.png" alt="微信赞赏码 / WeChat tip code" width="240">
+
+WinPrism is free and open source with no ads. Tips are entirely voluntary, unlock nothing and come with no obligations. The code above is a WeChat tip code (mainland China).
+
 ## 许可 / License
 
 [GNU General Public License v3.0](LICENSE)（`GPL-3.0-or-later`）· Copyright © 2026 Ming Qi (Chim1394)
