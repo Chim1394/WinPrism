@@ -1,15 +1,41 @@
-# Rust build artifacts
+# Rust & release build artifacts
 /target
+/dist/
 **/*.rs.bk
 *.pdb
 
-# Local audit outputs & sensitive host reports
+# Local audit outputs, user-defined rules & host reports
 /output/
 /reports/
 /backups/
+/rules/guard.tsv
+report.html
+report.json
+*-report.html
+*-report.json
+before.json
+after.json
 *.log
 .env
 .env.*
+
+# Local AI coding assistant configs & rules
+/AGENTS.md
+/CLAUDE.md
+/GEMINI.md
+*.local.md
+.claude/
+.gemini/
+.agents/
+.agent/
+.cursor/
+.cursorrules
+.windsurf/
+.windsurfrules
+.clinerules
+.roo/
+.aider*
+.github/copilot-instructions.md
 
 # Local VM testing assets (images, disks, snapshots, installers)
 /vm/vm.config.json
@@ -34,13 +60,19 @@
 *.ovf
 *.qcow2
 
-# OS & Editor files
+# OS, Editor & temporary files
 .DS_Store
 Thumbs.db
 Desktop.ini
 .vscode/
 .idea/
+node_modules/
 *.swp
+*.tmp
+*.bak
+*.orig
+*~
 
-# Maintainer-only VM QA scripts (machine-specific; not part of the project)
+# Maintainer-only local scripts & notes
 /vm/local-qa/
+/docs/launch-playbook.md
