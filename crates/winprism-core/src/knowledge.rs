@@ -328,4 +328,19 @@ mod knowledge_tests {
         }
         assert!(count >= 60, "Expected at least 60 built-in rules, found {}", count);
     }
+
+    #[test]
+    fn third_party_apps_get_equal_advice_and_neutral_wording() {
+        // docs/DEVELOPMENT.md section 2: no app is singled out as "worth keeping",
+        // and no summary praises, warns off or steers users between products.
+        let banned = ["推荐", "放心", "必备", "千万", "几乎用不到", "绝不", "流氓", "捆绑", "建议卸载", "同类"];
+        for rule in parse_tsv(BUILTIN_RULES_TSV) {
+            if rule.section == ReportSection::BackgroundApps {
+                assert_eq!(rule.advice, AdviceLevel::OptionalDisable, "unequal advice: {}", rule.pattern);
+            }
+            for word in banned {
+                assert!(!rule.plain_summary.contains(word), "{} contains {}", rule.pattern, word);
+            }
+        }
+    }
 }

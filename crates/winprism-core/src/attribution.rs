@@ -88,7 +88,7 @@ pub fn build_attribution_report(
             .count();
         if kdrv_count > 0 && !is_policy {
             plain_summary.push_str(&format!(
-                " ⚠️ 底层警报：检测到该软件在系统内核层注册了 {} 个 Ring 0 驱动（.sys），拥有最高系统权限，可能带有自我保护；如需彻底移除建议在 Windows 安全模式下进行。",
+                " 另外，该软件注册了 {} 个 Ring 0 内核驱动（.sys），以系统最高权限运行；WinPrism 不直接停用内核驱动。",
                 kdrv_count
             ));
         }

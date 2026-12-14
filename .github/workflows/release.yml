@@ -12,8 +12,8 @@ jobs:
   build-release:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.97.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@807c3e19403fc1e274490ad35856ac39b69c19a1 # 1.97.0
         with:
           components: clippy
       - name: Tag must match the workspace version
@@ -57,7 +57,7 @@ jobs:
           "$hash  WinPrism-$tag-portable.zip" | Out-File -Encoding ascii "dist/SHA256SUMS.txt"
           "Size: $((Get-Item $zip).Length) bytes  SHA-256: $hash"
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: |
             dist/WinPrism-*-portable.zip

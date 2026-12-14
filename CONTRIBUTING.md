@@ -19,7 +19,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo build --release --workspace
 ```
 
-- 需要 Windows 10/11、Rust stable（MSVC 工具链）、WebView2。
+- 需要 Windows 10/11、Rust（MSVC 工具链，版本由 `rust-toolchain.toml` 固定）、WebView2。
 - 改了界面脚本，提取 `<script>` 用 `node --check` 检查语法。
 - 涉及修改系统的功能，在虚拟机快照里实测“执行 → 回滚 → 复查”（脚本见 [`vm/`](vm/README.md)）。
 

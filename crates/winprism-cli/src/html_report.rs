@@ -282,7 +282,7 @@ pub fn render_html_report(report: &AuditReport, default_lang: &str) -> String {
   <header>
     <div>
       <h1 data-i18n="title">WinPrism · 电脑透明体检报告</h1>
-      <div class="subtitle" data-i18n="subtitle">纯只读扫描（耗时 {elapsed_sec:.2} 秒） · 全链条实测“运行中 / 已禁用 / 死残留” · 附系统核心防篡改体检</div>
+      <div class="subtitle" data-i18n="subtitle">纯只读扫描（耗时 {elapsed_sec:.2} 秒） · 全链条实测“运行中 / 已禁用 / 死残留” · 附 10 项系统核心检查</div>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
       <span class="pill" data-i18n="memBadge">已归因常驻内存：{total_mem:.1} MB</span>
@@ -319,7 +319,7 @@ pub fn render_html_report(report: &AuditReport, default_lang: &str) -> String {
   {warnings_html}
 
   <div class="toolbar">
-    <input id="searchBox" class="search" type="text" placeholder="搜索中文名、软件名、域名、状态（如 死残留 / 已禁用 / Adobe / 360 / WPS）..." oninput="applySearch()" />
+    <input id="searchBox" class="search" type="text" placeholder="搜索中文名、软件名、域名、状态（如 死残留 / 已禁用 / 运行中）..." oninput="applySearch()" />
     <button class="btn" data-i18n="btnExpand" onclick="toggleAll(true)">展开所有明细</button>
     <button class="btn" data-i18n="btnCollapse" onclick="toggleAll(false)">收起所有明细</button>
   </div>
@@ -335,10 +335,10 @@ pub fn render_html_report(report: &AuditReport, default_lang: &str) -> String {
   const i18n = {{
     zh: {{
       title: 'WinPrism · 电脑透明体检报告',
-      subtitle: '纯只读扫描（耗时 {elapsed_sec:.2} 秒） · 全链条实测“运行中 / 已禁用 / 死残留” · 附系统核心防篡改体检',
+      subtitle: '纯只读扫描（耗时 {elapsed_sec:.2} 秒） · 全链条实测“运行中 / 已禁用 / 死残留” · 附 10 项系统核心检查',
       memBadge: '已归因常驻内存：{total_mem:.1} MB',
       deadBadge: '死残留项：{dead_total}',
-      healthTitle: '🛡️ Windows 系统核心能力与防篡改体检（10 项）',
+      healthTitle: '🛡️ Windows 系统核心检查（10 项）',
       tabAll: '全部归因项目',
       tabPolicy: '本地自定义网络与访问策略',
       tabBg: '常驻后台与常见软件',
@@ -346,14 +346,14 @@ pub fn render_html_report(report: &AuditReport, default_lang: &str) -> String {
       tabRev: '未收录（附智能推测）',
       btnExpand: '展开所有明细',
       btnCollapse: '收起所有明细',
-      searchPlaceholder: '搜索软件名、厂商、域名、状态（如 死残留 / Adobe / 360 / WPS）...'
+      searchPlaceholder: '搜索软件名、厂商、域名、状态（如 死残留 / 已禁用 / 运行中）...'
     }},
     en: {{
       title: 'WinPrism · Transparent Windows Audit Report',
       subtitle: 'Read-Only Audit ({elapsed_sec:.2}s) · Full-Chain Liveness (Active / Disabled / Dead Remnant) · 10-Point Core Health Check',
       memBadge: 'Attributed Resident RAM: {total_mem:.1} MB',
       deadBadge: 'Dead Remnants: {dead_total}',
-      healthTitle: '🛡️ Windows Core Integrity & Tampering Audit (10 Checks)',
+      healthTitle: '🛡️ Windows Core Checks (10)',
       tabAll: 'All Attributed Groups',
       tabPolicy: 'Custom Network & Access Policies',
       tabBg: 'Background Apps & Utilities',
@@ -361,7 +361,7 @@ pub fn render_html_report(report: &AuditReport, default_lang: &str) -> String {
       tabRev: 'Unclassified (With Heuristic Hints)',
       btnExpand: 'Expand All',
       btnCollapse: 'Collapse All',
-      searchPlaceholder: 'Search vendor, app, domain, or state (e.g. Adobe / 360 / IObit / WPS)...'
+      searchPlaceholder: 'Search vendor, app, domain, or state (e.g. Active / Disabled / Dead Remnant)...'
     }}
   }};
   function applyLang(lang) {{
@@ -471,7 +471,7 @@ fn render_health_panel(checks: &[HealthCheckItem]) -> String {
 
     format!(
         r#"<section class="health-panel">
-  <div class="health-title" data-i18n="healthTitle">🛡️ Windows 系统核心能力与防篡改体检（10 项）</div>
+  <div class="health-title" data-i18n="healthTitle">🛡️ Windows 系统核心检查（10 项）</div>
   <div class="health-grid">{cards}</div>
 </section>"#,
         cards = cards
@@ -575,14 +575,6 @@ fn render_group_card(idx: usize, g: &AttributionGroup) -> String {
         g.changes.len()
     );
 
-    let alt_tip_html = match contextual_alternative_tip(g) {
-        Some(tip) => format!(
-            "<div class=\"plain-summary\" style=\"color:#79c0ff;font-size:12.5px;margin-top:6px;\">💡 {}</div>",
-            esc(tip)
-        ),
-        None => String::new(),
-    };
-
     format!(
         r#"<div class="tree-group" id="grp-{idx}">
   <div class="group-top" onclick="toggleGroup('grp-{idx}')">
@@ -599,7 +591,6 @@ fn render_group_card(idx: usize, g: &AttributionGroup) -> String {
       </div>
     </div>
     <p class="plain-summary">{summary}</p>
-    {alt_tip_html}
   </div>
   <div class="group-body">
     <div class="tech-meta">{tech_meta}</div>
@@ -614,33 +605,9 @@ fn render_group_card(idx: usize, g: &AttributionGroup) -> String {
         status_pills = status_pills,
         cnt = g.changes.len(),
         summary = esc(&g.plain_summary),
-        alt_tip_html = alt_tip_html,
         tech_meta = tech_meta,
         branches = branches,
     )
-}
-
-/// Context-aware, strictly neutral open-source / native Windows reference tips.
-/// Only shown on matching categories so users aren't overwhelmed and language stays 100% factual.
-fn contextual_alternative_tip(g: &AttributionGroup) -> Option<&'static str> {
-    let hay = format!(
-        "{} {}",
-        g.display_name.to_lowercase(),
-        g.publisher.as_deref().unwrap_or("").to_lowercase()
-    );
-    if hay.contains("360") || hay.contains("mcafee") || hay.contains("avast") || hay.contains("avg") || hay.contains("norton") || hay.contains("电脑管家") || hay.contains("毒霸") {
-        Some("同类轻量参考：日常家用也可直接使用系统自带 Windows Defender，或国内直连的轻量工具火绒安全 (huorong.cn)。")
-    } else if hay.contains("wps") || hay.contains("kingsoft") {
-        Some("同类开源参考：ONLYOFFICE 或 LibreOffice（免费开源、国内直连）；若继续使用当前软件，也可仅按需关闭后台云同步与定时更新任务。")
-    } else if hay.contains("2345") || hay.contains("好压") || hay.contains("压缩") {
-        Some("同类开源参考：7-Zip (7-zip.org) 或在微软商店直接搜索安装 NanaZip（开源免费、适配 Win11 右键）。")
-    } else if hay.contains("鲁大师") || hay.contains("驱动总裁") || hay.contains("驱动精灵") || hay.contains("iobit") || hay.contains("ccleaner") {
-        Some("同类原生参考：驱动更新可优先使用 Windows Update 与显卡/主板官网；查看硬件参数可使用绿色免安装的 CPU-Z 或图吧工具箱。")
-    } else if hay.contains("看图") {
-        Some("同类轻量参考：Windows 自带“照片”、微软商店 QuickLook（按空格秒预览）或开源 ImageGlass。")
-    } else {
-        None
-    }
 }
 
 fn esc(s: &str) -> String {
@@ -649,4 +616,36 @@ fn esc(s: &str) -> String {
         .replace('>', "&gt;")
         .replace('"', "&quot;")
         .replace('\'', "&#39;")
+}
+
+#[cfg(test)]
+mod neutrality_tests {
+    use super::*;
+    use winprism_core::ResourceFootprint;
+
+    #[test]
+    fn report_never_suggests_another_product() {
+        // The card may only show what was read plus the rule-base summary.
+        for name in ["360 安全卫士", "WPS Office", "2345 好压", "鲁大师", "某某看图", "McAfee", "IObit"] {
+            let group = AttributionGroup {
+                id: "g".into(),
+                section: ReportSection::BackgroundApps,
+                advice: AdviceLevel::OptionalDisable,
+                display_name: name.into(),
+                version: None,
+                uninstall_string: None,
+                quiet_uninstall_string: None,
+                plain_summary: "SUMMARY".into(),
+                is_inferred: false,
+                publisher: None,
+                install_root: None,
+                is_custom_policy_group: false,
+                footprint: ResourceFootprint::default(),
+                changes: Vec::new(),
+            };
+            let html = render_group_card(0, &group);
+            assert!(html.contains("SUMMARY"));
+            assert!(!html.contains("参考") && !html.contains("💡"), "{name}: product suggestion found");
+        }
+    }
 }

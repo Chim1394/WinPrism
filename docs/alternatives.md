@@ -1,29 +1,27 @@
-# 免费与开源软件清单（供参考）
+# 系统自带功能速查（供参考）
 
-> 这是一份按使用场景整理的**免费或开源软件**清单，全部可从其官方网站或 Microsoft Store 获取。
-> 它只是信息汇总：不代表这些软件一定适合你，也不是对任何其他软件的评价。WinPrism 与清单中的项目没有关联，也不从中获得任何收益。
-> 软件名称与商标归各自权利人所有。清单有误或过时，欢迎提 Issue。
+> 很多日常需求 Windows 自带的功能就能完成，不必另外安装软件。这里只列系统自带的入口；系统没有覆盖到的，才补充一款小而完整的开源工具。
+> 这只是信息汇总，不是对任何其他软件的评价，也不代表一定适合你。WinPrism 与这里提到的项目没有关联，也不从中获得任何收益。
+> 软件名称与商标归各自权利人所有。内容有误或过时，欢迎提 Issue。
+
+| 使用场景 | 系统自带 | 在哪里 |
+| :--- | :--- | :--- |
+| 病毒防护与防火墙 | Windows 安全中心（Microsoft Defender） | 设置 → 隐私和安全性 → Windows 安全中心 |
+| 驱动更新 | Windows 更新 | 设置 → Windows 更新 → 高级选项 → 可选更新 |
+| 浏览网页、看 PDF | Microsoft Edge | 开始菜单 |
+| 看图 | 照片 | 开始菜单 |
+| 中文输入 | 微软拼音 | 设置 → 时间和语言 → 语言和区域 |
+| 截图 | 截图工具 | `Win + Shift + S` |
+| 简单文本编辑 | 记事本 | 开始菜单 |
+| 清理临时文件 | 存储感知 | 设置 → 系统 → 存储 |
+| 管理开机自启 | 任务管理器 | `Ctrl + Shift + Esc` → 启动应用 |
+| 解压 `.zip` | 文件资源管理器 | 右键 → 全部解压缩 |
+
+## 系统没有完全覆盖的
 
 | 使用场景 | 软件 | 类型 | 官方来源 |
 | :--- | :--- | :--- | :--- |
-| 系统安全 | Windows 安全中心（Microsoft Defender） | Windows 自带 | 系统设置 → 隐私和安全性 |
-| 压缩与解压 | 7-Zip | 开源（LGPL） | 7-zip.org |
-| 压缩与解压 | NanaZip | 开源（MIT） | Microsoft Store |
-| 办公文档 | LibreOffice | 开源（MPL） | libreoffice.org |
-| 办公文档 | ONLYOFFICE 桌面编辑器 | 开源（AGPL） | onlyoffice.com |
-| 浏览器 | Microsoft Edge | Windows 自带 | — |
-| 浏览器 | Firefox | 开源（MPL） | mozilla.org |
-| 看图与预览 | Windows 照片 | Windows 自带 | — |
-| 看图与预览 | ImageGlass | 开源（GPL） | imageglass.org |
-| 看图与预览 | QuickLook | 开源（GPL） | Microsoft Store |
-| 输入法 | 微软拼音 | Windows 自带 | 系统设置 → 时间和语言 |
-| 输入法 | 小狼毫（Rime） | 开源（GPL） | rime.im |
-| 硬件信息 | CPU-Z | 免费软件 | cpuid.com |
-| 驱动更新 | Windows 更新、硬件厂商官网 | 官方渠道 | — |
-| 图像处理 | GIMP、Krita | 开源（GPL） | gimp.org、krita.org |
-| 视频剪辑 | Kdenlive | 开源（GPL） | kdenlive.org |
-| 文本编辑 | Notepad++ | 开源（GPL） | notepad-plus-plus.org |
-| 文件搜索 | Everything | 免费软件 | voidtools.com |
+| 更多压缩格式、分卷与加密压缩 | 7-Zip | 开源（LGPL 为主） | 7-zip.org |
 
 ## 下载软件时的通用小提示
 
