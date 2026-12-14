@@ -139,8 +139,8 @@ impl ReportSection {
 
     pub fn desc_zh(&self) -> &'static str {
         match self {
-            ReportSection::CustomNetworkPolicy => "检测到的系统 hosts 规则、防火墙出站拦截或本地授权许可服务，通常用于禁止特定软件自动更新或在线验证。若依赖当前配置请勿误删，默认保持保留。",
-            ReportSection::BackgroundApps => "开机自启、后台更新、计划任务、内核驱动或远程控制软件。平时不用的话，关掉自启能让电脑更安静、省内存。",
+            ReportSection::CustomNetworkPolicy => "本机已有的 hosts 规则、防火墙出站规则或本地许可服务。WinPrism 只做展示、默认不改动，是否保留由你决定。",
+            ReportSection::BackgroundApps => "开机自启、后台更新、计划任务、内核驱动或远程控制软件。关闭自启后通常仍可手动打开软件；是否保留由你决定。",
             ReportSection::DriversAndSecurity => "声卡/显卡/键鼠驱动、笔记本原厂控温、银行 U 盾控件等。一般建议保留，删掉容易导致没声音或网银用不了。",
             ReportSection::NeedsReview => "特征库暂未收录的程序，系统已根据安装目录和文件名自动推测用途，点开看路径确认即可。",
         }

@@ -293,12 +293,6 @@
     word-break: break-all;
     margin-top: 4px;
   }
-  .tip-note {
-    font-size: 12.5px;
-    color: var(--blue);
-    margin-top: 8px;
-    line-height: 1.5;
-  }
   .act-btn {
     border: 1px solid var(--sep);
     background: var(--card);
@@ -557,7 +551,7 @@
     <div class="tab-panel" id="panelSfc">
       <div class="panel-card">
         <h2 id="sfcPageTitle">Windows 系统核心文件校验</h2>
-        <p id="sfcPageDesc">调用微软官方只读命令 <code>sfc /verifyonly</code>，检查 Windows 操作系统自带的核心文件是否被软件篡改或损坏（绝不触碰你的个人照片、文档与软件数据）。</p>
+        <p id="sfcPageDesc">调用微软官方只读命令 <code>sfc /verifyonly</code>，检查 Windows 操作系统自带的核心文件是否被软件篡改或损坏（不涉及你的个人照片、文档与软件数据）。</p>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <button class="primary-btn" id="sfcRunBtn" onclick="startSfcFromTab()">开始原版文件校验</button>
           <span class="tag" id="sfcAdminHint">需要管理员权限</span>
@@ -756,7 +750,7 @@ function handleModeClick() {
   openSheet(
     lang === "zh" ? "切换为管理员模式" : "Switch to Administrator Mode",
     lang === "zh"
-      ? "WinPrism 默认以纯只读模式运行（绝不改动系统）。仅当你需要执行「禁用后台服务 / 单项修复 / 备份回滚 / SFC 预检」时，才需要通过 Windows 官方 UAC 授权切换为管理员模式。"
+      ? "WinPrism 默认以纯只读模式运行（不改动系统）。仅当你需要执行「禁用后台服务 / 单项修复 / 备份回滚 / SFC 预检」时，才需要通过 Windows 官方 UAC 授权切换为管理员模式。"
       : "WinPrism defaults to Read-Only mode. Elevate via official Windows UAC only when you want to disable a service, fix a setting, or rollback a backup.",
     "ShellExecuteW(\"runas\", winprism-gui.exe)",
     async () => {
@@ -900,7 +894,7 @@ async function inspectPathDirect(path) {
     const pillCls = rep.risk_level === "high" ? "tag-red" : (rep.risk_level === "low" ? "tag-green" : "tag-orange");
     const riskTxt = rep.risk_level === "high"
       ? (lang === "zh" ? "需要谨慎" : "Caution")
-      : (rep.risk_level === "low" ? (lang === "zh" ? "签名已验证 · 未见高危特征" : "Verified signature · no high-risk traits") : (lang === "zh" ? "需留意特征" : "Notice"));
+      : (rep.risk_level === "low" ? (lang === "zh" ? "签名已验证 · 未见重点线索" : "Verified signature · no key traits found") : (lang === "zh" ? "需留意特征" : "Notice"));
     const sevLabel = (s) => s === "high" ? (lang === "zh" ? "重点线索" : "high") : (s === "medium" ? (lang === "zh" ? "常规/中度" : "medium") : (lang === "zh" ? "特征参考" : "info"));
     const hitsHtml = (rep.hits && rep.hits.length)
       ? rep.hits.map(h => `<div class="leaf-box"><div><strong>${esc(lang === "zh" ? h.category_zh : h.category_en)}</strong> <span class="tag ${h.severity === "high" ? "tag-red" : ""}">${esc(sevLabel(h.severity))}</span></div><div class="mono">${esc(h.matched_tokens.join(", "))}</div></div>`).join("")
@@ -1002,7 +996,7 @@ async function ignoreGuardAlert(idx) {
 function updateSfcTabText() {
   document.getElementById("sfcPageTitle").textContent = lang === "zh" ? "Windows 系统核心文件校验" : "Windows Core System File Check";
   document.getElementById("sfcPageDesc").innerHTML = lang === "zh"
-    ? "调用微软官方只读命令 <code>sfc /verifyonly</code>，检查 Windows 操作系统自带的核心文件是否被软件篡改或损坏（绝不触碰你的个人照片、文档与软件数据）。"
+    ? "调用微软官方只读命令 <code>sfc /verifyonly</code>，检查 Windows 操作系统自带的核心文件是否被软件篡改或损坏（不涉及你的个人照片、文档与软件数据）。"
     : "Runs official read-only Microsoft <code>sfc /verifyonly</code> to check Windows OS core files (never touches your personal photos or documents).";
   const btn = document.getElementById("sfcRunBtn");
   if (!isSfcRunning) {
@@ -1132,7 +1126,7 @@ function confirmDismsfcRepair() {
       document.getElementById("sfcProgText").textContent = lang === "zh" ? "100% · 官方修复流程已完成" : "100% · Official repair completed";
       const resBox = document.getElementById("sfcResultBox");
       const rebootTip = lang === "zh"
-        ? "✅ 官方原版文件修复已完成。部分核心系统文件替换需在重启电脑后正式生效，请保存好当前文档后手动重启电脑（WinPrism 绝不强制重启打断你的工作）。"
+        ? "✅ 官方原版文件修复已完成。部分核心系统文件替换需在重启电脑后正式生效，请保存好当前文档后手动重启电脑（WinPrism 不会自动重启电脑）。"
         : "✅ Official repair finished. Please save your work and reboot manually when convenient to finalize system file replacement (WinPrism never forces a reboot).";
       resBox.innerHTML = `<div class="row-title">${rep.ok ? (lang === "zh" ? "✅ 原版文件修复已完成（建议择机重启）" : "✅ Repair Finished (Reboot Recommended)") : (lang === "zh" ? "⚠️ 修复流程返回提示" : "⚠️ Repair Notice")}</div><div class="row-sub" style="color:var(--text);margin-top:6px;">${esc(rebootTip)}</div><div class="mono" style="margin-top:8px;white-space:pre-wrap;">${esc(rep.message)}</div>`;
       resBox.classList.add("show");
@@ -1344,8 +1338,8 @@ function renderResults() {
     <div class="sec-label">${t("secBg")} (${bgApps.length})</div>
     <div style="padding:0 14px 8px;font-size:11.5px;color:var(--tertiary);line-height:1.5;">
       ${lang === "zh"
-        ? "点任意一行仅展开查看白话说明（绝不改动电脑） · 「底层驱动」= 最高权限 Ring 0 驱动 · 「内存」= 后台实时占用 · 「默认打开」= 接管了压缩包/PDF 打开方式"
-        : "Click any row for plain-language details (100% read-only) · Kernel Drivers = Ring 0 .sys · RAM = live memory usage · Default App = file association"}
+        ? "点任意一行仅展开查看白话说明（不会改动电脑） · 「底层驱动」= 最高权限 Ring 0 驱动 · 「内存」= 后台实时占用 · 「默认打开」= 接管了压缩包/PDF 打开方式"
+        : "Click any row for plain-language details (read-only) · Kernel Drivers = Ring 0 .sys · RAM = live memory usage · Default App = file association"}
     </div>
     <div class="ios-group">${bgRows}</div>
 
@@ -1520,7 +1514,7 @@ function buildSurgicalHealthButton(h) {
   const evText = (h.evidence || []).join(" ");
   if (h.id === "screensaver_appinit" && evText.includes("屏保")) {
     const desc = lang === "zh"
-      ? "本次仅备份并清除 HKCU\\Control Panel\\Desktop\\SCRNSAVE.EXE，绝不触碰其他系统设置。"
+      ? "本次仅备份并清除 HKCU\\Control Panel\\Desktop\\SCRNSAVE.EXE，不改动其他系统设置。"
       : "Backs up and removes ONLY HKCU\\Control Panel\\Desktop\\SCRNSAVE.EXE without touching other settings.";
     healthActionRegistry[key] = () => confirmSurgical("clear_screensaver", h.title, desc, "reg export ... && reg delete HKCU\\Control Panel\\Desktop /v SCRNSAVE.EXE /f", false);
     return `<button class="act-btn" onclick="healthActionRegistry['${key}']()">${t("fixItem")}</button>`;
@@ -1624,8 +1618,6 @@ function renderGroupRow(g, id) {
     pills += `<span class="tag" title="${esc(mTip)}">${lang === "zh" ? "内存 " + g.memory_mb.toFixed(0) + " MB" : "RAM " + g.memory_mb.toFixed(0) + " MB"}</span>`;
   }
 
-  const tip = getAltTip(g);
-  const tipHtml = tip ? `<div class="tip-note">💡 ${esc(tip)}</div>` : "";
 
   const canUninstall = (g.section === "BackgroundApps" || g.section === "NeedsReview") && (g.quiet_uninstall_string || g.uninstall_string);
   const uninstallBar = canUninstall
@@ -1647,18 +1639,11 @@ function renderGroupRow(g, id) {
     </div>
     <div class="row-detail" onclick="event.stopPropagation()">
       <div class="row-sub" style="color:var(--text);">${esc(g.plain_summary)}</div>
-      ${tipHtml}
       ${uninstallBar}
       <div class="mono" style="margin-top:8px;">Signer: ${esc(g.publisher || "—")} · Root: ${esc(g.install_root || "—")}</div>
       ${leaves}${more}
     </div>
   </div>`;
-}
-
-function getAltTip(g) {
-  // Neutrality rule (docs/DEVELOPMENT.md): the product never steers users from one named
-  // vendor to another. Options are listed, without comparison, in docs/alternatives.md only.
-  return null;
 }
 
 function openSheet(title, desc, cmdPreview, onConfirm, opts = {}) {
@@ -1832,7 +1817,7 @@ function openVerifyOsSheet() {
   }
   openSheet(
     lang === "zh" ? "系统原版文件完整性校验 (SFC)" : "OS Core File Integrity Check (SFC)",
-    lang === "zh" ? "调用微软官方 sfc /verifyonly 校验系统核心文件是否损坏或被篡改（纯只读，绝不自动改动文件）。校验过程会实时显示进度条，结束后给出明确结论与下一步建议。" : "Runs official Microsoft sfc /verifyonly in read-only mode with live progress and a clear verdict.",
+    lang === "zh" ? "调用微软官方 sfc /verifyonly 校验系统核心文件是否损坏或被篡改（只读，不改动文件）。校验过程会实时显示进度条，结束后给出明确结论与下一步建议。" : "Runs official Microsoft sfc /verifyonly in read-only mode with live progress and a clear verdict.",
     "sfc /verifyonly",
     async () => {
       isSfcRunning = true;
