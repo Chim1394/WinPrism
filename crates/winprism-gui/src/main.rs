@@ -931,3 +931,26 @@ mod update_tests {
         assert_eq!(json_string_field("not json", "version"), None);
     }
 }
+
+#[cfg(test)]
+mod ui_rules_tests {
+    const UI: &str = include_str!("../ui/index.html");
+    const CONF: &str = include_str!("../tauri.conf.json");
+
+    #[test]
+    fn interface_avoids_absolute_claims() {
+        for word in ["绝不", "100% read", "零风险", "高危", "high-risk"] {
+            assert!(!UI.contains(word), "ui/index.html contains {word}");
+        }
+    }
+
+    #[test]
+    fn content_security_policy_blocks_remote_content() {
+        let conf: serde_json::Value = serde_json::from_str(CONF).unwrap();
+        let csp = &conf["app"]["security"]["csp"];
+        assert_eq!(csp["default-src"], "'self'");
+        assert_eq!(csp["script-src"], "'self'");
+        assert_eq!(csp["connect-src"], "ipc: http://ipc.localhost");
+        assert_eq!(csp["object-src"], "'none'");
+    }
+}

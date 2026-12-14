@@ -113,7 +113,7 @@ pub fn inspect_file_static(path: &Path) -> Result<FileInspectionReport, String> 
 
     let rules: &[(&str, &str, &str, &[&str])] = &[
         (
-            "进程注入 / 远程线程高危 API",
+            "进程注入 / 远程线程 API",
             "Process Injection / Remote Thread APIs",
             "high",
             &[

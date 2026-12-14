@@ -764,8 +764,6 @@ function renderCurrentView() {
     const verPill = g.version ? `<span class="pill">v${esc(g.version)}</span>` : "";
     const kdrvPill = g.kernel_driver_count > 0 ? `<span class="pill p-red">Ring 0 .sys: ${g.kernel_driver_count}</span>` : "";
     const memPill = g.memory_mb > 0.1 ? `<span class="pill p-blue">${g.memory_mb.toFixed(1)} MB · ${g.running_processes} proc</span>` : "";
-    const tip = getAltTip(g);
-    const tipHtml = tip ? `<div class="tip-line">💡 ${esc(tip)}</div>` : "";
 
     const leaves = g.changes.slice(0, 20).map(c => {
       const svcBtn = (c.category === "Service" && c.location.includes("\\Services\\"))
@@ -790,7 +788,6 @@ function renderCurrentView() {
           <div style="display:flex;gap:6px;align-items:center;">${memPill}<span class="pill">${g.changes.length}</span></div>
         </div>
         <div class="summary">${esc(g.plain_summary)}</div>
-        ${tipHtml}
       </div>
       <div class="group-body">
         <div class="mono" style="margin-bottom:10px;">Signer: ${esc(g.publisher || "—")} | Root: ${esc(g.install_root || "—")}</div>
@@ -807,12 +804,6 @@ function filterCards() {
   document.querySelectorAll("#contentArea .card").forEach(c => {
     c.style.display = (!q || c.innerText.toLowerCase().includes(q)) ? "" : "none";
   });
-}
-
-function getAltTip(g) {
-  // Neutrality rule (docs/DEVELOPMENT.md): the product never steers users from one named
-  // vendor to another. Options are listed, without comparison, in docs/alternatives.md only.
-  return null;
 }
 
 async function doDisableService(svc) {
