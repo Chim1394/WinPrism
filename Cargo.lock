@@ -4080,18 +4080,18 @@ dependencies = [
 
 [[package]]
 name = "winprism-cli"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "winprism-core",
 ]
 
 [[package]]
 name = "winprism-core"
-version = "0.1.4"
+version = "0.1.5"
 
 [[package]]
 name = "winprism-gui"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "serde",
  "serde_json",

@@ -960,5 +960,48 @@ mod ui_rules_tests {
         assert_eq!(csp["script-src"], "'self'");
         assert_eq!(csp["connect-src"], "ipc: http://ipc.localhost");
         assert_eq!(csp["object-src"], "'none'");
+        // Inline event handlers are not allowed; all events are bound from script (data-act).
+        assert_eq!(csp["script-src-attr"], "'none'");
+    }
+
+    #[test]
+    fn every_ui_action_is_registered_and_used() {
+        let reg_start = UI.find("const UI_ACTIONS = {").expect("UI_ACTIONS registry");
+        let reg_end = reg_start + UI[reg_start..].find("\n};").unwrap();
+        let registry = &UI[reg_start..reg_end];
+        let registered: Vec<&str> = registry
+            .lines()
+            .skip(1)
+            .filter_map(|l| l.trim().split_once(':').map(|(k, _)| k.trim()))
+            .collect();
+        let mut used = Vec::new();
+        let mut rest = UI;
+        while let Some(i) = rest.find("data-act=\"") {
+            rest = &rest[i + 10..];
+            let name = &rest[..rest.find('"').unwrap()];
+            if name.chars().all(|c| c.is_ascii_alphanumeric()) {
+                assert!(registered.contains(&name), "data-act=\"{name}\" has no handler in UI_ACTIONS");
+                used.push(name);
+            }
+        }
+        for r in &registered {
+            assert!(used.contains(r), "UI_ACTIONS.{r} is never used");
+        }
+    }
+
+    #[test]
+    fn interface_has_no_inline_event_handlers() {
+        let bytes = UI.as_bytes();
+        for (i, w) in bytes.windows(3).enumerate() {
+            if w[0].is_ascii_whitespace() && w[1] == b'o' && w[2] == b'n' {
+                let rest = &UI[i + 3..];
+                let name: String = rest.chars().take_while(|c| c.is_ascii_lowercase()).collect();
+                let after = &rest[name.len()..];
+                assert!(
+                    name.is_empty() || !after.starts_with("=\""),
+                    "inline handler on{name}= in ui/index.html"
+                );
+            }
+        }
     }
 }
