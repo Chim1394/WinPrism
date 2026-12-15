@@ -661,7 +661,7 @@ const L = {
   },
   en: {
     wTitle: "See What Changed Your Windows",
-    wDesc: "Read-only audit of startups, services, Ring 0 kernel drivers, file associations, and OS tampering. The audit never uses the network. Closing the window exits completely unless you turned Guard on.",
+    wDesc: "Read-only audit of startups, services, Ring 0 kernel drivers, file associations, and OS tampering. The audit does not use the network. Closing the window exits completely unless you turned Guard on.",
     wBtn: "Start Audit",
     wScanning: "Auditing in read-only mode...",
     wFoot: "Automatically protects hardware drivers, security plugins & your custom network rules",
@@ -801,7 +801,7 @@ function updateInspectTabText() {
   document.getElementById("inspTitle").textContent = lang === "zh" ? "单文件离线静态透视" : "Offline Static File Inspector";
   document.getElementById("inspDesc").innerHTML = lang === "zh"
     ? "离线只读解析任意 <code>.exe / .dll / .msi</code>（不会运行该文件）：由 Windows 本机验证数字签名，计算 SHA-256 与压缩度，并列出进程注入、键盘钩子、联网等 API 名称线索。结果只是静态特征参考，不是杀毒结论。支持点击选择或<strong>直接拖入文件</strong>。"
-    : "Offline static inspection of any <code>.exe / .dll / .msi</code> (never executed): Windows-verified Authenticode signature, SHA-256, packing entropy, and API-name clues. A static reference, not an antivirus verdict. Click to pick or <strong>drag & drop a file</strong>.";
+    : "Offline static inspection of any <code>.exe / .dll / .msi</code> (the file is not run): Windows-verified Authenticode signature, SHA-256, packing entropy, and API-name clues. A static reference, not an antivirus verdict. Click to pick or <strong>drag & drop a file</strong>.";
   document.getElementById("inspPickBtn").textContent = lang === "zh" ? "选择文件进行透视" : "Choose File to Inspect";
   const dh = document.getElementById("inspDropHint");
   if (dh) dh.textContent = lang === "zh" ? "支持直接拖入 .exe / .dll / .msi" : "Drag & drop .exe / .dll / .msi here";
@@ -811,7 +811,7 @@ function updateGuardTabText() {
   document.getElementById("guardTitle").textContent = lang === "zh" ? "安装提醒轻量守卫" : "Opt-In Family Guard";
   document.getElementById("guardDesc").innerHTML = lang === "zh"
     ? "<strong>默认完全关闭</strong>。开启后会在任务栏右下角显示托盘图标，此时点窗口 <code>×</code> 是最小化到托盘继续运行；关闭守卫后托盘图标消失，点 <code>×</code> 即完全退出。守卫只在用户态查看下载目录、桌面与新进程：发现“下载器式”安装程序，或文件名命中你在 <code>rules\\guard.tsv</code> 里自己添加的关键词时弹出提醒。它不拦截、不删除任何文件，装不装由你决定。"
-    : "<strong>OFF by default (zero daemon)</strong>. When enabled, shows a System Tray icon and closing the window minimizes to tray. Turning Guard OFF removes the tray icon so closing exits cleanly. User-mode only: it reminds you when a downloader-style installer, or a file name matching a keyword you added in <code>rules\\guard.tsv</code>, appears. It never blocks or deletes anything.";
+    : "<strong>OFF by default (no background process)</strong>. When enabled, shows a System Tray icon and closing the window minimizes to tray. Turning Guard OFF removes the tray icon so closing exits cleanly. User-mode only: it reminds you when a downloader-style installer, or a file name matching a keyword you added in <code>rules\\guard.tsv</code>, appears. It does not block or delete anything.";
   const btn = document.getElementById("guardToggleBtn");
   btn.textContent = guardEnabled
     ? (lang === "zh" ? "关闭轻守卫" : "Turn Off Guard")
@@ -932,7 +932,7 @@ async function toggleGuardMode() {
     guardEnabled = await invoke("set_guard_enabled", { enabled: !guardEnabled });
     updateGuardTabText();
     toast(guardEnabled
-      ? (lang === "zh" ? "已开启安装提醒守卫（纯用户态，不装驱动；关闭守卫前会驻留托盘）。" : "Family Guard enabled (user-mode, zero drivers).")
+      ? (lang === "zh" ? "已开启安装提醒守卫（纯用户态，不装驱动；关闭守卫前会驻留托盘）。" : "Family Guard enabled (user-mode, no drivers).")
       : (lang === "zh" ? "已关闭轻守卫，后台巡检线程已释放。" : "Family Guard turned off."));
   } catch (e) {
     toast(String(e));
@@ -997,7 +997,7 @@ function updateSfcTabText() {
   document.getElementById("sfcPageTitle").textContent = lang === "zh" ? "Windows 系统核心文件校验" : "Windows Core System File Check";
   document.getElementById("sfcPageDesc").innerHTML = lang === "zh"
     ? "调用微软官方只读命令 <code>sfc /verifyonly</code>，检查 Windows 操作系统自带的核心文件是否被软件篡改或损坏（不涉及你的个人照片、文档与软件数据）。"
-    : "Runs official read-only Microsoft <code>sfc /verifyonly</code> to check Windows OS core files (never touches your personal photos or documents).";
+    : "Runs official read-only Microsoft <code>sfc /verifyonly</code> to check Windows OS core files (does not touch your personal photos or documents).";
   const btn = document.getElementById("sfcRunBtn");
   if (!isSfcRunning) {
     btn.textContent = lang === "zh"
@@ -1127,7 +1127,7 @@ function confirmDismsfcRepair() {
       const resBox = document.getElementById("sfcResultBox");
       const rebootTip = lang === "zh"
         ? "✅ 官方原版文件修复已完成。部分核心系统文件替换需在重启电脑后正式生效，请保存好当前文档后手动重启电脑（WinPrism 不会自动重启电脑）。"
-        : "✅ Official repair finished. Please save your work and reboot manually when convenient to finalize system file replacement (WinPrism never forces a reboot).";
+        : "✅ Official repair finished. Please save your work and reboot manually when convenient to finalize system file replacement (WinPrism does not restart your PC by itself).";
       resBox.innerHTML = `<div class="row-title">${rep.ok ? (lang === "zh" ? "✅ 原版文件修复已完成（建议择机重启）" : "✅ Repair Finished (Reboot Recommended)") : (lang === "zh" ? "⚠️ 修复流程返回提示" : "⚠️ Repair Notice")}</div><div class="row-sub" style="color:var(--text);margin-top:6px;">${esc(rebootTip)}</div><div class="mono" style="margin-top:8px;white-space:pre-wrap;">${esc(rep.message)}</div>`;
       resBox.classList.add("show");
     },
@@ -1966,7 +1966,7 @@ function openAboutSheet() {
     lang === "zh" ? "关于 WinPrism" : "About WinPrism",
     lang === "zh"
       ? "WinPrism 不会在后台自动联网。唯一的联网动作是你在这里手动点击“检查更新”：只向 GitHub（连不上时向本项目镜像）请求一次版本号，不发送本机任何信息。"
-      : "WinPrism never goes online by itself. The only network request happens when you click 'Check for updates' here: one version lookup to GitHub (or the project mirror), sending nothing about this PC.",
+      : "WinPrism does not go online by itself. The only network request happens when you click 'Check for updates' here: one version lookup to GitHub (or the project mirror), sending nothing about this PC.",
     "",
     () => runManualUpdateCheck(),
     {

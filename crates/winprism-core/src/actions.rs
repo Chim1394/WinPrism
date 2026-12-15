@@ -108,6 +108,20 @@ pub fn create_backup_session(backup_root: &Path, action_name: &str) -> Result<Pa
     Ok(dir)
 }
 
+/// Removes a session created by `create_backup_session` when the action backed nothing up
+/// (refused, item missing, failed before any change), so it does not show up as a rollback entry.
+/// Only removes a directory whose sole content is `manifest.json`; returns true if it was removed.
+pub fn discard_session_if_empty(dir: &Path) -> bool {
+    let names: Vec<_> = match fs::read_dir(dir) {
+        Ok(rd) => rd.flatten().map(|e| e.file_name()).collect(),
+        Err(_) => return false,
+    };
+    if names.len() != 1 || names[0] != "manifest.json" {
+        return false;
+    }
+    fs::remove_file(dir.join("manifest.json")).is_ok() && fs::remove_dir(dir).is_ok()
+}
+
 pub fn backup_registry_key(reg_key: &str, backup_dir: &Path, label: &str) -> Result<PathBuf, String> {
     let safe_label: String = label
         .chars()
@@ -1500,6 +1514,27 @@ mod safety_tests {
         }
         let _ = fs::remove_dir_all(&root);
         let _ = fs::remove_dir_all(&outside);
+    }
+
+    #[test]
+    fn unused_backup_sessions_are_discarded_but_used_ones_kept() {
+        let root = temp_root("discard");
+        let empty = create_backup_session(&root, "disable-service").unwrap();
+        assert!(discard_session_if_empty(&empty));
+        assert!(!empty.exists());
+
+        let used = create_backup_session(&root, "disable-service").unwrap();
+        fs::write(used.join("svc.reg"), "Windows Registry Editor Version 5.00\r\n").unwrap();
+        assert!(!discard_session_if_empty(&used));
+        assert!(used.join("svc.reg").exists());
+        assert!(used.join("manifest.json").exists());
+
+        // Never touches a directory that is not a WinPrism session.
+        let other = root.join("not_a_session");
+        fs::create_dir_all(&other).unwrap();
+        assert!(!discard_session_if_empty(&other));
+        assert!(other.exists());
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]

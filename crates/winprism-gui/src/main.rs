@@ -198,6 +198,7 @@ async fn disable_single_service(service: String) -> Result<OpResponse, String> {
         match actions::create_backup_session(&actions::default_backup_root(), &format!("disable_{}", service)) {
             Ok(bdir) => {
                 let r = actions::disable_service_with_backup(&service, &bdir);
+                actions::discard_session_if_empty(&bdir);
                 OpResponse {
                     ok: r.success,
                     message: r.message,
@@ -217,6 +218,7 @@ async fn restore_single_service(service: String) -> Result<OpResponse, String> {
         match actions::create_backup_session(&actions::default_backup_root(), &format!("restore_{}", service)) {
             Ok(bdir) => {
                 let r = actions::restore_service_auto(&service, &bdir);
+                actions::discard_session_if_empty(&bdir);
                 OpResponse {
                     ok: r.success,
                     message: r.message,
@@ -236,6 +238,7 @@ async fn clear_screensaver_only() -> Result<OpResponse, String> {
         match actions::create_backup_session(&actions::default_backup_root(), "clear_screensaver") {
             Ok(bdir) => {
                 let r = actions::clear_screensaver_with_backup(&bdir);
+                actions::discard_session_if_empty(&bdir);
                 OpResponse {
                     ok: r.success,
                     message: r.message,
@@ -255,6 +258,7 @@ async fn restore_winlogon_only() -> Result<OpResponse, String> {
         match actions::create_backup_session(&actions::default_backup_root(), "restore_winlogon") {
             Ok(bdir) => {
                 let r = actions::restore_winlogon_shell_with_backup(&bdir);
+                actions::discard_session_if_empty(&bdir);
                 OpResponse {
                     ok: r.success,
                     message: r.message,
@@ -941,6 +945,10 @@ mod ui_rules_tests {
     fn interface_avoids_absolute_claims() {
         for word in ["绝不", "100% read", "零风险", "高危", "high-risk"] {
             assert!(!UI.contains(word), "ui/index.html contains {word}");
+        }
+        let lower = UI.to_lowercase();
+        for word in ["never ", "zero "] {
+            assert!(!lower.contains(word), "ui/index.html contains {word:?}");
         }
     }
 
