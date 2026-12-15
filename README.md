@@ -91,8 +91,8 @@
 - **Protected by default**: hardware drivers, banking components, and your own `hosts` / firewall rules are collapsed and cannot be disabled from the app.
 - **Backup first**: every change exports a backup to `%LOCALAPPDATA%\WinPrism\backups` and can be rolled back. Critical Windows services and kernel drivers cannot be disabled.
 - **Camera / microphone usage records**, read from Windows' own consent store, exportable as JSON.
-- **Static single-file inspector** for `.exe / .dll / .msi` (hash, signature, imported API names). The file is never executed; results are a static reference, not an antivirus verdict.
-- **Optional install reminder ("Guard", off by default)**: reminds you when a downloader-style installer, or a file matching a keyword you added to `rules\guard.tsv`, appears. It never blocks or deletes anything.
+- **Static single-file inspector** for `.exe / .dll / .msi` (hash, signature, imported API names). The file is not run; results are a static reference, not an antivirus verdict.
+- **Optional install reminder ("Guard", off by default)**: reminds you when a downloader-style installer, or a file matching a keyword you added to `rules\guard.tsv`, appears. It does not block or delete anything.
 
 ### What it does not do
 
