@@ -28,7 +28,9 @@ pub struct PrivacyAccessEntry {
     pub last_used_unix: u64,
     pub last_used_utc: String,
     pub signer: Option<String>,
-    pub suspicious_note: Option<String>,
+    /// Factual notes about this record (Chinese / English), e.g. "the program file is no longer on disk".
+    pub note: Option<String>,
+    pub note_en: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -349,20 +351,12 @@ fn scan_consent_store(
                         let last_used_unix = filetime_to_unix(start_ft);
 
                         let low = real_path.to_lowercase();
-                        let mut notes = Vec::new();
-                        if let Some(ref v) = explicit_val {
-                            if v.eq_ignore_ascii_case("Allow") && start_ft == 0 {
-                                notes.push("检测到预写入的静默 Allow 授权项（尚未有正常使用记录，建议核查）");
-                            }
-                        }
-                        if low.contains(r"\temp\") || low.contains(r"\tmp\") {
-                            notes.push("程序位于临时目录 Temp，属高异常隐私访问路径");
-                        } else if signer.is_none() && exists {
-                            notes.push("该桌面程序未读取到数字签名，建议确认是否为常用软件");
-                        }
-                        if !exists {
-                            notes.push("目标程序文件已从磁盘删除（历史调用残留记录）");
-                        }
+                        let allowed_unused = explicit_val
+                            .as_deref()
+                            .is_some_and(|v| v.eq_ignore_ascii_case("Allow") && start_ft == 0);
+                        let in_temp = low.contains(r"\temp\") || low.contains(r"\tmp\");
+                        let (note, note_en) =
+                            access_notes(allowed_unused, in_temp, signer.is_none() && exists, !exists);
 
                         out.push(PrivacyAccessEntry {
                             device: device.to_string(),
@@ -373,11 +367,8 @@ fn scan_consent_store(
                             last_used_unix,
                             last_used_utc: format_unix_utc(last_used_unix),
                             signer,
-                            suspicious_note: if notes.is_empty() {
-                                None
-                            } else {
-                                Some(notes.join("；"))
-                            },
+                            note,
+                            note_en,
                         });
                     }
                 }
@@ -399,7 +390,8 @@ fn scan_consent_store(
                 last_used_unix,
                 last_used_utc: format_unix_utc(last_used_unix),
                 signer: Some("Microsoft Store / Packaged App".to_string()),
-                suspicious_note: None,
+                note: None,
+                note_en: None,
             });
         }
     }
@@ -501,8 +493,12 @@ impl PrivacyAuditReport {
                 e.signer.as_deref().map(json_str).unwrap_or_else(|| "null".to_string())
             ));
             out.push_str(&format!(
-                "      \"suspicious_note\": {}\n",
-                e.suspicious_note.as_deref().map(json_str).unwrap_or_else(|| "null".to_string())
+                "      \"note\": {},\n",
+                e.note.as_deref().map(json_str).unwrap_or_else(|| "null".to_string())
+            ));
+            out.push_str(&format!(
+                "      \"note_en\": {}\n",
+                e.note_en.as_deref().map(json_str).unwrap_or_else(|| "null".to_string())
             ));
             out.push_str("    }");
             if i + 1 < self.entries.len() {
@@ -566,9 +562,54 @@ pub fn export_privacy_evidence(report: &PrivacyAuditReport) -> Result<PathBuf, S
     Ok(out_path)
 }
 
+/// Factual notes for one camera/microphone access record, in Chinese and English.
+/// Wording rule (docs/DEVELOPMENT.md section 2): state what was read, never judge the program.
+fn access_notes(
+    allowed_but_unused: bool,
+    in_temp_dir: bool,
+    unsigned: bool,
+    file_missing: bool,
+) -> (Option<String>, Option<String>) {
+    let mut zh = Vec::new();
+    let mut en = Vec::new();
+    if allowed_but_unused {
+        zh.push("已有“允许”授权记录，但还没有使用记录");
+        en.push("An \"Allow\" permission is recorded, but there is no usage record yet");
+    }
+    if in_temp_dir {
+        zh.push("程序位于临时目录（Temp）");
+        en.push("The program is in a temporary folder (Temp)");
+    } else if unsigned {
+        zh.push("未读取到该程序的数字签名");
+        en.push("No digital signature was read from this program");
+    }
+    if file_missing {
+        zh.push("程序文件已不在磁盘上（这是历史访问记录）");
+        en.push("The program file is no longer on disk (this is a past access record)");
+    }
+    if zh.is_empty() {
+        (None, None)
+    } else {
+        (Some(zh.join("；")), Some(en.join("; ")))
+    }
+}
+
 #[cfg(test)]
 mod privacy_tests {
     use super::*;
+
+    #[test]
+    fn access_notes_are_bilingual_and_factual() {
+        assert_eq!(access_notes(false, false, false, false), (None, None));
+        let (zh, en) = access_notes(true, true, true, true);
+        let (zh, en) = (zh.unwrap(), en.unwrap());
+        assert!(zh.contains("临时目录") && zh.contains("不在磁盘上") && zh.contains("允许"));
+        assert!(en.contains("Temp") && en.contains("no longer on disk") && en.contains("Allow"));
+        assert!(!zh.contains("签名"), "temp-folder note replaces the signature note");
+        for word in ["静默", "异常", "建议", "可疑", "suspicious", "stealth"] {
+            assert!(!zh.contains(word) && !en.to_lowercase().contains(word), "note contains {word}");
+        }
+    }
 
     #[test]
     fn sha256_matches_nist_vector() {

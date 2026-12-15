@@ -131,7 +131,7 @@ fn handle_connection(mut stream: TcpStream, state: &Arc<Mutex<AppState>>, defaul
                 .replace("__WINPRISM_TOKEN__", &expected_token)
                 .replace("__DEFAULT_LANG__", default_lang)
                 .replace("__WINPRISM_VERSION__", env!("CARGO_PKG_VERSION"));
-            send_response(&mut stream, "200 OK", "text/html; charset=utf-8", &html);
+            send_page(&mut stream, &html);
             false
         }
         ("GET", "/api/audit") => {
@@ -280,6 +280,60 @@ fn extract_json_field(body: &str, key: &str) -> Option<String> {
 fn generate_session_token() -> Option<String> {
     let bytes: [u8; 32] = winprism_core::sys::os_random_bytes()?;
     Some(bytes.iter().map(|b| format!("{:02x}", b)).collect())
+}
+
+/// Serves the console page with a strict Content-Security-Policy: only the page's own inline
+/// <script> and <style> (pinned by SHA-256) may run, no inline event handlers, no remote content,
+/// and only same-origin API calls. The URL carries the session token, so no Referer is ever sent.
+fn send_page(stream: &mut TcpStream, html: &str) {
+    let resp = format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nContent-Security-Policy: {}\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n{}",
+        html.len(),
+        console_csp(html),
+        html
+    );
+    let _ = stream.write_all(resp.as_bytes());
+    let _ = stream.flush();
+}
+
+fn console_csp(html: &str) -> String {
+    let hash_of = |open: &str, close: &str| -> String {
+        let mut out = Vec::new();
+        let mut rest = html;
+        while let Some(i) = rest.find(open) {
+            let body_start = i + open.len();
+            let Some(len) = rest[body_start..].find(close) else { break };
+            let body = &rest[body_start..body_start + len];
+            out.push(format!("'sha256-{}'", base64(&sha256_raw(body.as_bytes()))));
+            rest = &rest[body_start + len + close.len()..];
+        }
+        out.join(" ")
+    };
+    format!(
+        "default-src 'none'; script-src {}; script-src-attr 'none'; style-src {}; style-src-attr 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        hash_of("<script>", "</script>"),
+        hash_of("<style>", "</style>")
+    )
+}
+
+fn sha256_raw(data: &[u8]) -> Vec<u8> {
+    let hex = winprism_core::privacy::sha256_bytes(data);
+    (0..hex.len() / 2)
+        .map(|i| u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).unwrap_or(0))
+        .collect()
+}
+
+fn base64(data: &[u8]) -> String {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for c in data.chunks(3) {
+        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
+        out.push(T[(n >> 18) as usize & 63] as char);
+        out.push(T[(n >> 12) as usize & 63] as char);
+        out.push(if c.len() > 1 { T[(n >> 6) as usize & 63] as char } else { '=' });
+        out.push(if c.len() > 2 { T[n as usize & 63] as char } else { '=' });
+    }
+    out
 }
 
 fn send_response(stream: &mut TcpStream, status: &str, content_type: &str, body: &str) {
@@ -528,27 +582,27 @@ const CONSOLE_HTML: &str = r##"<!DOCTYPE html>
       </div>
     </div>
 
-    <div class="nav-item active" id="nav-overview" onclick="switchView('overview')">
+    <div class="nav-item active" id="nav-overview" data-act="switchView" data-arg="overview">
       <span data-i18n="navOverview">核心健康体检</span>
       <span class="nav-count" id="cnt-health">10</span>
     </div>
-    <div class="nav-item" id="nav-BackgroundApps" onclick="switchView('BackgroundApps')">
+    <div class="nav-item" id="nav-BackgroundApps" data-act="switchView" data-arg="BackgroundApps">
       <span data-i18n="navBg">常驻后台软件</span>
       <span class="nav-count" id="cnt-BackgroundApps">0</span>
     </div>
-    <div class="nav-item" id="nav-CustomNetworkPolicy" onclick="switchView('CustomNetworkPolicy')">
+    <div class="nav-item" id="nav-CustomNetworkPolicy" data-act="switchView" data-arg="CustomNetworkPolicy">
       <span data-i18n="navPolicy">自定义联网策略</span>
       <span class="nav-count" id="cnt-CustomNetworkPolicy">0</span>
     </div>
-    <div class="nav-item" id="nav-DriversAndSecurity" onclick="switchView('DriversAndSecurity')">
+    <div class="nav-item" id="nav-DriversAndSecurity" data-act="switchView" data-arg="DriversAndSecurity">
       <span data-i18n="navDrv">驱动与网银控件</span>
       <span class="nav-count" id="cnt-DriversAndSecurity">0</span>
     </div>
-    <div class="nav-item" id="nav-NeedsReview" onclick="switchView('NeedsReview')">
+    <div class="nav-item" id="nav-NeedsReview" data-act="switchView" data-arg="NeedsReview">
       <span data-i18n="navRev">未收录 (智能推测)</span>
       <span class="nav-count" id="cnt-NeedsReview">0</span>
     </div>
-    <div class="nav-item" id="nav-recovery" onclick="switchView('recovery')">
+    <div class="nav-item" id="nav-recovery" data-act="switchView" data-arg="recovery">
       <span data-i18n="navRecovery">原版修复与回滚</span>
       <span class="nav-count" id="cnt-backups">0</span>
     </div>
@@ -566,9 +620,9 @@ const CONSOLE_HTML: &str = r##"<!DOCTYPE html>
         <span id="scanTime" class="pill">--</span>
       </div>
       <div class="header-actions">
-        <button class="btn btn-primary" onclick="rescan()" data-i18n="btnRescan">重新体检</button>
-        <button class="btn" id="langBtn" onclick="toggleLang()">Switch to EN</button>
-        <button class="btn btn-danger" onclick="shutdownApp()" data-i18n="btnExit">安全退出</button>
+        <button class="btn btn-primary" data-act="rescan" data-i18n="btnRescan">重新体检</button>
+        <button class="btn" id="langBtn" data-act="toggleLang">Switch to EN</button>
+        <button class="btn btn-danger" data-act="shutdownApp" data-i18n="btnExit">退出</button>
       </div>
     </header>
 
@@ -590,7 +644,7 @@ const T = {
     navOverview: "核心健康体检", navBg: "常驻后台软件", navPolicy: "自定义联网策略",
     navDrv: "驱动与网银控件", navRev: "未收录 (智能推测)", navRecovery: "原版修复与回滚",
     pledge: "体检只读、不联网 · 不自启不驻留 · 每次修改前自动备份注册表。",
-    btnRescan: "重新体检", btnExit: "安全退出",
+    btnRescan: "重新体检", btnExit: "退出",
     adminYes: "管理员权限（可执行修复）", adminNo: "标准只读模式（修改需右键管理员运行）",
     kpiGroups: "归因来源主体", kpiItems: "底层系统记录", kpiMem: "已归因常驻内存", kpiDead: "死残留项（文件丢失）",
     searchPh: "搜索厂商、软件名、驱动、域名或路径...",
@@ -609,7 +663,7 @@ const T = {
     navOverview: "Core Health Audit", navBg: "Background Apps", navPolicy: "Custom Network Policies",
     navDrv: "Drivers & Security", navRev: "Unclassified (Inferred)", navRecovery: "OS Recovery & Rollback",
     pledge: "Read-only audit, no network · No autostart · .reg backup before every change.",
-    btnRescan: "Rescan", btnExit: "Exit Cleanly",
+    btnRescan: "Rescan", btnExit: "Exit",
     adminYes: "Administrator (Actions Enabled)", adminNo: "Read-Only (Run as Admin for Actions)",
     kpiGroups: "Attributed Sources", kpiItems: "System Entries", kpiMem: "Attributed Resident RAM", kpiDead: "Dead Remnants",
     searchPh: "Search vendor, software, driver, domain, or path...",
@@ -617,8 +671,8 @@ const T = {
     recTitle1: "Restore Core Windows Services & Default Screensaver (SMTC / Audio / Update)",
     recDesc1: "Exports .reg backups first, restores disabled core services to auto-start, and clears third-party SCRNSAVE.EXE overrides.",
     recBtn1: "Restore Core Defaults",
-    recTitle2: "Legally Repair Tampered Windows OS Files (Official Microsoft DISM + SFC)",
-    recDesc2: "Invokes official Microsoft-signed DISM & SFC utilities to verify and restore original OS files cleanly.",
+    recTitle2: "Repair Damaged Windows System Files (Microsoft DISM + SFC)",
+    recDesc2: "Runs the built-in Microsoft DISM and SFC tools to check and replace damaged or changed Windows system files (about 2–5 minutes).",
     recBtn2: "Run Official DISM + SFC",
     backupsTitle: "Registry Backup Sessions & One-Click Rollback",
     rollbackBtn: "Rollback Session",
@@ -630,8 +684,8 @@ function t(k) { return (T[lang] && T[lang][k]) || T.zh[k] || k; }
 function esc(s) {
   return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
-// System-derived strings (service names, paths) are NEVER interpolated into inline handlers:
-// handlers receive only a numeric index into these registries.
+// System-derived strings (service names, paths) are not put into handlers:
+// buttons carry only a numeric index into these registries (data-arg).
 let svcRegistry = [];
 let rollbackRegistry = [];
 function regSvc(name) { svcRegistry.push(name); return svcRegistry.length - 1; }
@@ -741,16 +795,16 @@ function renderCurrentView() {
 
   if (currentView === "recovery") {
     const bList = appData.backups.length
-      ? appData.backups.map(b => `<div class="leaf row"><div><strong>${esc(b.name)}</strong><div class="mono">${esc(b.path)}</div></div><button class="btn btn-sm" onclick="doRollback(rollbackRegistry[${regRollback(b.path)}])">${t("rollbackBtn")}</button></div>`).join("")
+      ? appData.backups.map(b => `<div class="leaf row"><div><strong>${esc(b.name)}</strong><div class="mono">${esc(b.path)}</div></div><button class="btn btn-sm" data-act="doRollback" data-arg="${regRollback(b.path)}">${t("rollbackBtn")}</button></div>`).join("")
       : `<div class="summary">${t("noBackups")}</div>`;
 
     area.innerHTML = `
       <div class="card">
-        <div class="row"><strong>${t("recTitle1")}</strong><button class="btn btn-primary" onclick="doRepairCore()">${t("recBtn1")}</button></div>
+        <div class="row"><strong>${t("recTitle1")}</strong><button class="btn btn-primary" data-act="doRepairCore">${t("recBtn1")}</button></div>
         <div class="summary">${t("recDesc1")}</div>
       </div>
       <div class="card">
-        <div class="row"><strong>${t("recTitle2")}</strong><button class="btn" onclick="doRepairOs()">${t("recBtn2")}</button></div>
+        <div class="row"><strong>${t("recTitle2")}</strong><button class="btn" data-act="doRepairOs">${t("recBtn2")}</button></div>
         <div class="summary">${t("recDesc2")}</div>
       </div>
       <div class="card">
@@ -769,7 +823,7 @@ function renderCurrentView() {
 
     const leaves = g.changes.slice(0, 20).map(c => {
       const svcBtn = (c.category === "Service" && c.location.includes("\\Services\\"))
-        ? `<button class="btn btn-sm btn-danger" onclick="event.stopPropagation();doDisableService(svcRegistry[${regSvc(c.location.split("\\").pop())}])">${t("disableBtn")}</button>`
+        ? `<button class="btn btn-sm btn-danger" data-act="doDisableService" data-arg="${regSvc(c.location.split("\\").pop())}">${t("disableBtn")}</button>`
         : "";
       return `<div class="leaf">
         <div class="row"><div><strong>[${esc(c.category)}] ${esc(c.name)}</strong> <span class="pill">${esc(c.state)}</span></div>${svcBtn}</div>
@@ -780,7 +834,7 @@ function renderCurrentView() {
     const more = g.changes.length > 20 ? `<div class="summary">... +${g.changes.length - 20} more entries folded.</div>` : "";
 
     return `<div class="card" id="gcard-${idx}">
-      <div class="group-head" onclick="document.getElementById('gcard-${idx}').classList.toggle('open')">
+      <div class="group-head" data-act="toggleCard" data-arg="${idx}">
         <div class="row">
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <strong>${esc(g.display_name)}</strong>
@@ -841,8 +895,65 @@ async function shutdownApp() {
   document.body.innerHTML = `<div style="margin:auto;text-align:center;color:var(--muted);"><h2>WinPrism</h2><p>${lang === "zh" ? "已退出，没有留下 WinPrism 后台进程。你可以关闭此浏览器标签页了。" : "Exited. No WinPrism process is left running. You may close this tab."}</p></div>`;
 }
 
+// All events are bound here (no inline handlers) so the page can be served with a strict CSP.
+// Elements declare data-act / data-arg; handlers receive only registry indexes, never raw system strings.
+const UI_ACTIONS = {
+  rescan: () => rescan(),
+  toggleLang: () => toggleLang(),
+  shutdownApp: () => shutdownApp(),
+  doRepairCore: () => doRepairCore(),
+  doRepairOs: () => doRepairOs(),
+  switchView: (el, ev, arg) => switchView(arg),
+  doRollback: (el, ev, arg) => doRollback(rollbackRegistry[Number(arg)]),
+  doDisableService: (el, ev, arg) => { doDisableService(svcRegistry[Number(arg)]); return "stop"; },
+  toggleCard: (el, ev, arg) => { const c = document.getElementById("gcard-" + Number(arg)); if (c) c.classList.toggle("open"); },
+};
+document.addEventListener("click", ev => {
+  for (let el = ev.target; el && el !== document; el = el.parentElement) {
+    const name = el.getAttribute && el.getAttribute("data-act");
+    const fn = name && UI_ACTIONS[name];
+    if (fn && fn(el, ev, el.getAttribute("data-arg")) === "stop") break;
+  }
+});
+
 loadAudit();
 </script>
 </body>
 </html>
 "##;
+
+#[cfg(test)]
+mod console_page_tests {
+    use super::*;
+
+    #[test]
+    fn base64_matches_rfc4648_vectors() {
+        for (input, want) in [("", ""), ("f", "Zg=="), ("fo", "Zm8="), ("foo", "Zm9v"), ("foobar", "Zm9vYmFy")] {
+            assert_eq!(base64(input.as_bytes()), want);
+        }
+    }
+
+    #[test]
+    fn console_has_no_inline_handlers_and_a_strict_csp() {
+        assert!(!CONSOLE_HTML.contains("onclick="), "inline handler in CONSOLE_HTML");
+        let csp = console_csp(CONSOLE_HTML);
+        assert!(csp.contains("script-src 'sha256-"), "{csp}");
+        assert!(csp.contains("style-src 'sha256-"), "{csp}");
+        assert!(csp.contains("script-src-attr 'none'"));
+        assert!(csp.contains("default-src 'none'"));
+        let script_src = csp.split("; ").find(|d| d.starts_with("script-src ")).unwrap();
+        assert!(!script_src.contains("unsafe"), "{script_src}");
+    }
+
+    #[test]
+    fn every_console_action_is_registered() {
+        let reg = &CONSOLE_HTML[CONSOLE_HTML.find("const UI_ACTIONS = {").unwrap()..];
+        let reg = &reg[..reg.find("\n};").unwrap()];
+        let mut rest = CONSOLE_HTML;
+        while let Some(i) = rest.find("data-act=\"") {
+            rest = &rest[i + 10..];
+            let name = &rest[..rest.find('"').unwrap()];
+            assert!(reg.contains(&format!("  {name}:")), "data-act=\"{name}\" has no handler");
+        }
+    }
+}

@@ -84,11 +84,11 @@
 const isCnHost = location.hostname.endsWith(".cn") || (navigator.language || "").toLowerCase().startsWith("zh");
 let lang = isCnHost ? "zh" : "en";
 
-const VERSION = "0.1.4";
+const VERSION = "0.1.5";
 // Set to true only after the SAME CI-built zip is on the mirror (see docs/DEVELOPMENT.md, section 6).
-const MIRROR_READY = true;
-const ZIP_SIZE = "1.67 MB";
-const ZIP_SHA256 = "326D0265BBD1F5627DA7805230296025C9199E1133F2A3F44D64CD08EFD7CE7C";
+const MIRROR_READY = false;
+const ZIP_SIZE = "";
+const ZIP_SHA256 = "";
 
 const COPY = {
   zh: {
