@@ -1011,6 +1011,7 @@ function updateSfcTabText() {
     ? (lang === "zh" ? "已具备管理员权限 · 可直接执行" : "Administrator ready")
     : (lang === "zh" ? "需通过 Windows UAC 提权执行" : "Requires Windows UAC elevation");
   hint.className = isAdminEnv ? "tag tag-green" : "tag";
+  if (!isSfcRunning) renderSfcResult();
 }
 
 function renderBackupsTab() {
@@ -1078,6 +1079,7 @@ async function startSfcFromTab() {
     return;
   }
   isSfcRunning = true;
+  lastSfcView = null;
   const btn = document.getElementById("sfcRunBtn");
   btn.disabled = true;
   btn.textContent = lang === "zh" ? "校验进行中..." : "Verifying...";
@@ -1089,7 +1091,27 @@ async function startSfcFromTab() {
   resBox.classList.remove("show");
   try {
     const r = await invoke("verify_os_files");
-    document.getElementById("sfcProgFill").style.width = "100%";
+    lastSfcView = { kind: "verify", r };
+    renderSfcResult();
+  } catch (e) {
+    toast(String(e));
+  } finally {
+    isSfcRunning = false;
+    btn.disabled = false;
+    updateSfcTabText();
+  }
+}
+
+// The last SFC verify/repair result, kept so a language switch can redraw it.
+let lastSfcView = null;
+
+function renderSfcResult() {
+  if (!lastSfcView) return;
+  const resBox = document.getElementById("sfcResultBox");
+  document.getElementById("sfcProg").classList.add("show");
+  document.getElementById("sfcProgFill").style.width = "100%";
+  if (lastSfcView.kind === "verify") {
+    const r = lastSfcView.r;
     document.getElementById("sfcProgText").textContent = lang === "zh" ? "100% · 校验已完成" : "100% · Completed";
     const verdict = lang === "zh" ? r.summary_zh : r.summary_en;
     const title = r.has_violations
@@ -1101,14 +1123,15 @@ async function startSfcFromTab() {
       ? `<div style="margin-top:12px;"><button class="primary-btn" style="padding:8px 18px;font-size:13px;" onclick="confirmDismsfcRepair()">${lang === "zh" ? "使用微软官方 DISM + SFC 恢复原版" : "Repair via Official DISM + SFC"}</button></div>`
       : "";
     resBox.innerHTML = `<div class="row-title">${title}</div><div class="row-sub" style="color:var(--text);margin-top:6px;">${esc(verdict)}</div>${r.detail ? `<div class="mono" style="margin-top:8px;white-space:pre-wrap;">${esc(r.detail)}</div>` : ""}${repairBtn}`;
-    resBox.classList.add("show");
-  } catch (e) {
-    toast(String(e));
-  } finally {
-    isSfcRunning = false;
-    btn.disabled = false;
-    updateSfcTabText();
+  } else {
+    const rep = lastSfcView.rep;
+    document.getElementById("sfcProgText").textContent = lang === "zh" ? "100% · 官方修复流程已完成" : "100% · Official repair completed";
+    const rebootTip = lang === "zh"
+      ? "✅ 官方原版文件修复已完成。部分核心系统文件替换需在重启电脑后正式生效，请保存好当前文档后手动重启电脑（WinPrism 不会自动重启电脑）。"
+      : "✅ Official repair finished. Please save your work and reboot manually when convenient to finalize system file replacement (WinPrism does not restart your PC by itself).";
+    resBox.innerHTML = `<div class="row-title">${rep.ok ? (lang === "zh" ? "✅ 原版文件修复已完成（建议择机重启）" : "✅ Repair Finished (Reboot Recommended)") : (lang === "zh" ? "⚠️ 修复流程返回提示" : "⚠️ Repair Notice")}</div><div class="row-sub" style="color:var(--text);margin-top:6px;">${esc(rebootTip)}</div><div class="mono" style="margin-top:8px;white-space:pre-wrap;">${esc(rep.message)}</div>`;
   }
+  resBox.classList.add("show");
 }
 
 function confirmDismsfcRepair() {
@@ -1122,14 +1145,8 @@ function confirmDismsfcRepair() {
       document.getElementById("sfcProgFill").style.width = "10%";
       document.getElementById("sfcProgText").textContent = lang === "zh" ? "10% · 正在调用微软官方 DISM + SFC 修复原版文件..." : "10% · Running DISM + SFC repair...";
       const rep = await invoke("repair_os_files");
-      document.getElementById("sfcProgFill").style.width = "100%";
-      document.getElementById("sfcProgText").textContent = lang === "zh" ? "100% · 官方修复流程已完成" : "100% · Official repair completed";
-      const resBox = document.getElementById("sfcResultBox");
-      const rebootTip = lang === "zh"
-        ? "✅ 官方原版文件修复已完成。部分核心系统文件替换需在重启电脑后正式生效，请保存好当前文档后手动重启电脑（WinPrism 不会自动重启电脑）。"
-        : "✅ Official repair finished. Please save your work and reboot manually when convenient to finalize system file replacement (WinPrism does not restart your PC by itself).";
-      resBox.innerHTML = `<div class="row-title">${rep.ok ? (lang === "zh" ? "✅ 原版文件修复已完成（建议择机重启）" : "✅ Repair Finished (Reboot Recommended)") : (lang === "zh" ? "⚠️ 修复流程返回提示" : "⚠️ Repair Notice")}</div><div class="row-sub" style="color:var(--text);margin-top:6px;">${esc(rebootTip)}</div><div class="mono" style="margin-top:8px;white-space:pre-wrap;">${esc(rep.message)}</div>`;
-      resBox.classList.add("show");
+      lastSfcView = { kind: "repair", rep };
+      renderSfcResult();
     },
     { requiresAdmin: true }
   );
