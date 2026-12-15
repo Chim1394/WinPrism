@@ -24,6 +24,7 @@ fn main() {
                 match actions::create_backup_session(&actions::default_backup_root(), "disable-service") {
                     Ok(bdir) => {
                         let res = actions::disable_service_with_backup(svc, &bdir);
+                        actions::discard_session_if_empty(&bdir);
                         println!("{}", res.message);
                         if let Some(p) = res.backup_path {
                             println!("Backup: {}", p.display());
@@ -41,6 +42,7 @@ fn main() {
                 match actions::create_backup_session(&actions::default_backup_root(), "restore-service") {
                     Ok(bdir) => {
                         let res = actions::restore_service_auto(svc, &bdir);
+                        actions::discard_session_if_empty(&bdir);
                         println!("{}", res.message);
                     }
                     Err(e) => eprintln!("{}", e),
@@ -53,9 +55,11 @@ fn main() {
         Some("repair-core") => {
             match actions::create_backup_session(&actions::default_backup_root(), "repair-core") {
                 Ok(bdir) => {
-                    println!("备份目录: {}", bdir.display());
                     for r in actions::repair_core_defaults(&bdir) {
                         println!("  [{}] {}", if r.success { "OK" } else { "ERR" }, r.message);
+                    }
+                    if !actions::discard_session_if_empty(&bdir) {
+                        println!("备份目录: {}", bdir.display());
                     }
                 }
                 Err(e) => eprintln!("{}", e),
@@ -82,6 +86,7 @@ fn main() {
             match actions::create_backup_session(&actions::default_backup_root(), "clear-screensaver") {
                 Ok(bdir) => {
                     let r = actions::clear_screensaver_with_backup(&bdir);
+                    actions::discard_session_if_empty(&bdir);
                     println!("[{}] {}", if r.success { "OK" } else { "ERR" }, r.message);
                     if let Some(p) = r.backup_path {
                         println!("Backup: {}", p.display());
@@ -95,6 +100,7 @@ fn main() {
             match actions::create_backup_session(&actions::default_backup_root(), "restore-winlogon") {
                 Ok(bdir) => {
                     let r = actions::restore_winlogon_shell_with_backup(&bdir);
+                    actions::discard_session_if_empty(&bdir);
                     println!("[{}] {}", if r.success { "OK" } else { "ERR" }, r.message);
                     if let Some(p) = r.backup_path {
                         println!("Backup: {}", p.display());
@@ -131,6 +137,7 @@ fn main() {
                 match actions::create_backup_session(&actions::default_backup_root(), "disable-startup") {
                     Ok(bdir) => {
                         let r = actions::disable_startup_entry_with_backup(reg_key, val_name, &bdir);
+                        actions::discard_session_if_empty(&bdir);
                         println!("[{}] {}", if r.success { "OK" } else { "ERR" }, r.message);
                         if let Some(p) = r.backup_path {
                             println!("Backup: {}", p.display());
@@ -148,6 +155,7 @@ fn main() {
                 match actions::create_backup_session(&actions::default_backup_root(), "disable-task") {
                     Ok(bdir) => {
                         let r = actions::disable_scheduled_task_with_backup(tn, &bdir);
+                        actions::discard_session_if_empty(&bdir);
                         println!("[{}] {}", if r.success { "OK" } else { "ERR" }, r.message);
                         if let Some(p) = r.backup_path {
                             println!("Backup: {}", p.display());
@@ -292,7 +300,7 @@ fn print_transparency() {
     println!("=== WinPrism Transparency Notes ===");
     println!("- The audit makes no network requests and sends no telemetry. The only network action in WinPrism is the manual \"Check for updates\" button in the desktop app; `repair-os` runs Microsoft DISM, which may contact Windows Update.");
     println!("- No startup entry, no service, no self-installation. The optional Guard (off by default) keeps the desktop app in the tray while it is on.");
-    println!("- Zero third-party Rust crates in the CLI and core library (Rust standard library + native Windows tools/FFI); the desktop app uses Tauri.");
+    println!("- No third-party Rust crates in the CLI and core library (Rust standard library + native Windows tools/FFI); the desktop app uses Tauri.");
     println!("- Read-only commands used in `scan`: reg query, tasklist, schtasks, direct read of hosts; signatures are verified locally by Windows (WinVerifyTrust, no revocation lookups).");
     println!("- All mutating actions require explicit invocation + Administrator privileges + automatic .reg backup to %LOCALAPPDATA%\\WinPrism\\backups.");
 }

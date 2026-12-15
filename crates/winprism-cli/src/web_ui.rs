@@ -59,7 +59,7 @@ pub fn launch_local_console(default_lang: &str) {
     for stream in listener.incoming().flatten() {
         let should_exit = handle_connection(stream, &state, default_lang);
         if should_exit {
-            println!("WinPrism exited cleanly. Zero background processes remain.");
+            println!("WinPrism exited. No WinPrism process is left running.");
             break;
         }
     }
@@ -157,6 +157,7 @@ fn handle_connection(mut stream: TcpStream, state: &Arc<Mutex<AppState>>, defaul
             let resp = match actions::create_backup_session(&actions::default_backup_root(), "disable-service") {
                 Ok(bdir) => {
                     let res = actions::disable_service_with_backup(&svc, &bdir);
+                    actions::discard_session_if_empty(&bdir);
                     format!(
                         "{{\"ok\":{},\"message\":{}}}",
                         res.success,
@@ -172,6 +173,7 @@ fn handle_connection(mut stream: TcpStream, state: &Arc<Mutex<AppState>>, defaul
             let resp = match actions::create_backup_session(&actions::default_backup_root(), "repair-core") {
                 Ok(bdir) => {
                     let results = actions::repair_core_defaults(&bdir);
+                    actions::discard_session_if_empty(&bdir);
                     let all_ok = results.iter().all(|r| r.success);
                     let msg = results.iter().map(|r| r.message.as_str()).collect::<Vec<_>>().join("\n");
                     format!("{{\"ok\":{},\"message\":{}}}", all_ok, json_str(&msg))
@@ -522,7 +524,7 @@ const CONSOLE_HTML: &str = r##"<!DOCTYPE html>
       </svg>
       <div>
         <div class="brand-title">WinPrism</div>
-        <div class="brand-ver">v__WINPRISM_VERSION__ · Zero-Bloat</div>
+        <div class="brand-ver">v__WINPRISM_VERSION__</div>
       </div>
     </div>
 
@@ -836,7 +838,7 @@ async function doRollback(dir) {
 
 async function shutdownApp() {
   await api("/api/shutdown", "POST");
-  document.body.innerHTML = `<div style="margin:auto;text-align:center;color:var(--muted);"><h2>WinPrism</h2><p>${lang === "zh" ? "已安全退出，零后台进程残留。你可以关闭此浏览器标签页了。" : "Exited cleanly with zero background processes. You may close this tab."}</p></div>`;
+  document.body.innerHTML = `<div style="margin:auto;text-align:center;color:var(--muted);"><h2>WinPrism</h2><p>${lang === "zh" ? "已退出，没有留下 WinPrism 后台进程。你可以关闭此浏览器标签页了。" : "Exited. No WinPrism process is left running. You may close this tab."}</p></div>`;
 }
 
 loadAudit();
