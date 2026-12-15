@@ -303,7 +303,7 @@ pub fn disable_service_with_backup(service_name: &str, backup_dir: &Path) -> Act
         Ok(o) => ActionResult {
             success: false,
             message: format!(
-                "禁用服务 '{}' 被系统拒绝（该服务可能受内核级自我保护，如需彻底移除建议在 Windows 安全模式下执行）: {}",
+                "禁用服务 '{}' 被系统拒绝，WinPrism 不会绕过这一限制: {}",
                 service_name,
                 decode_os_bytes(&o.stdout).trim()
             ),
@@ -1192,7 +1192,7 @@ pub fn rollback_backup_dir_in(backup_dir: &Path, backup_root: &Path) -> Vec<Acti
             match out {
                 Ok(o) if o.status.success() => results.push(ActionResult {
                     success: true,
-                    message: format!("已精确恢复开机自启项「{}」", vn),
+                    message: format!("已恢复开机自启项「{}」", vn),
                     backup_path: Some(startups_log.clone()),
                 }),
                 Ok(o) => results.push(ActionResult {

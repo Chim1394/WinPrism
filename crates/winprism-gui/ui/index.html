@@ -463,22 +463,22 @@
         <span>WinPrism</span>
       </div>
       <div class="mode-wrap">
-        <button class="tag" id="adminTag" style="width:100%;border:none;cursor:pointer;padding:4px 8px;text-align:center;" onclick="handleModeClick()">只读模式 · 切管理员</button>
+        <button class="tag" id="adminTag" style="width:100%;border:none;cursor:pointer;padding:4px 8px;text-align:center;" data-act="handleModeClick">只读模式 · 切管理员</button>
       </div>
       <nav class="sb-nav">
-        <button class="nav-item active" id="tabBtnAudit" onclick="switchTab('audit')"><span data-i18n="tabAudit">系统体检</span></button>
-        <button class="nav-item" id="tabBtnPrivacy" onclick="switchTab('privacy')"><span data-i18n="tabPrivacy">隐私审计</span></button>
-        <button class="nav-item" id="tabBtnInspect" onclick="switchTab('inspect')"><span data-i18n="tabInspect">文件透视</span></button>
-        <button class="nav-item" id="tabBtnGuard" onclick="switchTab('guard')"><span data-i18n="tabGuard">安装守卫</span><span class="tag" id="navGuardBadge">关</span></button>
-        <button class="nav-item" id="tabBtnSfc" onclick="switchTab('sfc')"><span data-i18n="tabSfc">系统校验</span></button>
-        <button class="nav-item" id="tabBtnBackups" onclick="switchTab('backups')"><span data-i18n="tabBackups">备份回滚</span><span class="tag" id="navBackupCount">0</span></button>
+        <button class="nav-item active" id="tabBtnAudit" data-act="switchTab" data-arg="audit"><span data-i18n="tabAudit">系统体检</span></button>
+        <button class="nav-item" id="tabBtnPrivacy" data-act="switchTab" data-arg="privacy"><span data-i18n="tabPrivacy">隐私审计</span></button>
+        <button class="nav-item" id="tabBtnInspect" data-act="switchTab" data-arg="inspect"><span data-i18n="tabInspect">文件透视</span></button>
+        <button class="nav-item" id="tabBtnGuard" data-act="switchTab" data-arg="guard"><span data-i18n="tabGuard">安装守卫</span><span class="tag" id="navGuardBadge">关</span></button>
+        <button class="nav-item" id="tabBtnSfc" data-act="switchTab" data-arg="sfc"><span data-i18n="tabSfc">系统校验</span></button>
+        <button class="nav-item" id="tabBtnBackups" data-act="switchTab" data-arg="backups"><span data-i18n="tabBackups">备份回滚</span><span class="tag" id="navBackupCount">0</span></button>
       </nav>
     </div>
     <!-- Best-practice utility order: Theme -> Language -> About (always rightmost) -->
     <div class="sb-foot">
-      <button class="ghost-btn" id="themeBtn" onclick="toggleTheme()">深色</button>
-      <button class="ghost-btn" id="langBtn" onclick="toggleLang()">EN</button>
-      <button class="ghost-btn" id="aboutBtn" onclick="openAboutSheet()">关于</button>
+      <button class="ghost-btn" id="themeBtn" data-act="toggleTheme">深色</button>
+      <button class="ghost-btn" id="langBtn" data-act="toggleLang">EN</button>
+      <button class="ghost-btn" id="aboutBtn" data-act="openAboutSheet">关于</button>
     </div>
   </aside>
 
@@ -497,7 +497,7 @@
           </div>
           <h1 data-i18n="wTitle">看清谁动了你的电脑</h1>
           <p data-i18n="wDesc">只读扫描开机自启、后台服务、内核驱动与系统关键设置。体检全程不联网，不打分；未开启守卫时关闭窗口即完全退出。</p>
-          <button class="primary-btn" id="startBtn" onclick="startAudit()" data-i18n="wBtn">开始体检</button>
+          <button class="primary-btn" id="startBtn" data-act="startAudit" data-i18n="wBtn">开始体检</button>
           <div class="prog-wrap" id="welcomeProg">
             <div class="prog-track"><div class="prog-fill" id="welcomeProgFill"></div></div>
             <div class="prog-text" id="welcomeProgText">0%</div>
@@ -512,10 +512,10 @@
     <div class="tab-panel" id="panelPrivacy">
       <div class="panel-card">
         <h2 id="privTitle">摄像头与麦克风深度隐私审计</h2>
-        <p id="privDesc">纯只读穿透检查 4 层系统证据：<code>ConsentStore</code> 实时调用与静默预授权异常、DirectShow 虚拟摄像头滤镜、<code>camsvc / FrameServer</code> 隐私内核服务状态，支持一键导出含 SHA-256 与精确时间戳的留证文件。</p>
+        <p id="privDesc">只读检查四项：摄像头/麦克风的授权与最近访问记录（<code>ConsentStore</code>）、DirectShow 虚拟摄像头、隐私相关服务（<code>camsvc / FrameServer</code>）的运行状态，可导出带 SHA-256 与时间戳的留证文件。</p>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <button class="primary-btn" id="privScanBtn" onclick="runPrivacyAuditUi()">开始隐私审计</button>
-          <button class="ghost-btn" style="padding:10px 16px;" id="privExportBtn" onclick="exportPrivacyEvidenceUi()">导出桌面留证报告 (.json)</button>
+          <button class="primary-btn" id="privScanBtn" data-act="runPrivacyAuditUi">开始隐私审计</button>
+          <button class="ghost-btn" style="padding:10px 16px;" id="privExportBtn" data-act="exportPrivacyEvidenceUi">导出桌面留证报告 (.json)</button>
         </div>
         <div id="privResultContainer" style="margin-top:18px;"></div>
       </div>
@@ -527,19 +527,19 @@
         <h2 id="inspTitle">单文件离线静态透视</h2>
         <p id="inspDesc">离线只读解析任意 <code>.exe / .dll / .msi</code>（不会运行该文件）：由 Windows 本机验证数字签名，计算 SHA-256 与压缩度，并列出进程注入、键盘钩子、联网等 API 名称线索。结果只是静态特征参考，不是杀毒结论。支持点击选择或<strong>直接拖入文件</strong>。</p>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <button class="primary-btn" id="inspPickBtn" onclick="pickAndInspectFile()">选择文件进行透视</button>
+          <button class="primary-btn" id="inspPickBtn" data-act="pickAndInspectFile">选择文件进行透视</button>
           <span class="tag" id="inspDropHint">支持直接拖入 .exe / .dll / .msi</span>
         </div>
         <div id="inspResultContainer" style="margin-top:18px;"></div>
       </div>
     </div>
 
-    <!-- Tab 4: Opt-In Lightweight Family Guard -->
+    <!-- Tab 4: Opt-In Install Guard -->
     <div class="tab-panel" id="panelGuard">
       <div class="panel-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
           <h2 id="guardTitle" style="margin:0;">安装提醒轻量守卫</h2>
-          <button class="primary-btn" id="guardToggleBtn" style="padding:8px 18px;font-size:13px;" onclick="toggleGuardMode()">开启轻守卫</button>
+          <button class="primary-btn" id="guardToggleBtn" style="padding:8px 18px;font-size:13px;" data-act="toggleGuardMode">开启轻守卫</button>
         </div>
         <p id="guardDesc"><strong>默认完全关闭</strong>。开启后会在任务栏右下角显示托盘图标，此时点窗口 <code>×</code> 是最小化到托盘继续运行；关闭守卫后托盘图标消失，点 <code>×</code> 即完全退出。守卫只在用户态查看下载目录、桌面与新进程：发现“下载器式”安装程序，或文件名命中你在 <code>rules\guard.tsv</code> 里自己添加的关键词时弹出提醒。它不拦截、不删除任何文件，装不装由你决定。</p>
         <div id="guardStatusBox" class="leaf-box" style="margin-top:10px;">当前状态：已关闭（关闭窗口即完全退出）</div>
@@ -553,7 +553,7 @@
         <h2 id="sfcPageTitle">Windows 系统核心文件校验</h2>
         <p id="sfcPageDesc">调用微软官方只读命令 <code>sfc /verifyonly</code>，检查 Windows 操作系统自带的核心文件是否被软件篡改或损坏（不涉及你的个人照片、文档与软件数据）。</p>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <button class="primary-btn" id="sfcRunBtn" onclick="startSfcFromTab()">开始原版文件校验</button>
+          <button class="primary-btn" id="sfcRunBtn" data-act="startSfcFromTab">开始原版文件校验</button>
           <span class="tag" id="sfcAdminHint">需要管理员权限</span>
         </div>
         <div class="prog-wrap" id="sfcProg" style="max-width:100%;">
@@ -568,7 +568,7 @@
     <div class="tab-panel" id="panelBackups">
       <div class="panel-card">
         <h2 id="bkPageTitle">历史备份与一键回滚</h2>
-        <p id="bkPageDesc">WinPrism 每次执行服务禁用或系统修复前，都会自动在 <code>%LOCALAPPDATA%\WinPrism\backups</code> 导出原生 <code>.reg</code> 注册表备份。你可以在这里随时选中任意一次操作精确回滚。</p>
+        <p id="bkPageDesc">WinPrism 每次执行服务禁用或系统修复前，都会自动在 <code>%LOCALAPPDATA%\WinPrism\backups</code> 导出原生 <code>.reg</code> 注册表备份。你可以在这里选中任意一次操作回滚。</p>
         <div id="backupsListContainer"></div>
       </div>
     </div>
@@ -576,14 +576,14 @@
   </main>
 
   <!-- Step 3: Surgical Confirmation Sheet -->
-  <div class="modal-bg" id="sheetBg" onclick="if(event.target===this) closeSheet()">
+  <div class="modal-bg" id="sheetBg" data-act="sheetBackdrop">
     <div class="sheet">
       <h3 id="sheetTitle">确认单项操作</h3>
       <p id="sheetDesc"></p>
       <div id="sheetGuide" style="display:none;"></div>
       <div class="cmd-preview" id="sheetCmd"></div>
       <div class="sheet-actions">
-        <button class="ghost-btn" id="sheetCancelBtn" style="padding:7px 16px;" onclick="closeSheet()" data-i18n="cancel">取消</button>
+        <button class="ghost-btn" id="sheetCancelBtn" style="padding:7px 16px;" data-act="closeSheet" data-i18n="cancel">取消</button>
         <button class="ghost-btn" style="padding:7px 14px;display:none;" id="sheetAltBtn"></button>
         <button class="primary-btn" style="padding:7px 18px;font-size:13px;" id="sheetConfirmBtn" data-i18n="confirm">确认执行</button>
       </div>
@@ -637,7 +637,7 @@ const L = {
     backupsBtn: (n) => `历史备份与回滚 (${n})`,
     disableSvc: "仅禁用此服务",
     fixItem: "仅修复此项",
-    uninstallHelper: "安全卸载助手",
+    uninstallHelper: "卸载助手",
     silentUninstallBtn: "静默卸载（跳过弹窗）",
     normalUninstallBtn: "打开原版卸载器",
     moreFolded: (n) => `... 其余 ${n} 项同类记录已折叠`,
@@ -673,8 +673,8 @@ const L = {
     tabAudit: "System Audit",
     tabPrivacy: "Privacy Audit",
     tabInspect: "File Inspector",
-    tabGuard: "Family Guard",
-    tabSfc: "Windows Files",
+    tabGuard: "Install Guard",
+    tabSfc: "System Files",
     tabBackups: "Backups",
     cancel: "Cancel",
     confirm: "Confirm",
@@ -715,6 +715,49 @@ const L = {
 };
 
 function t(k) { return L[lang][k]; }
+// All UI events are bound here (no inline handlers), so the CSP can forbid inline script attributes.
+// Elements declare data-act (and optional data-arg); the handler walks up from the clicked element like
+// normal event bubbling and stops where an element asks for it.
+const UI_ACTIONS = {
+  handleModeClick: () => handleModeClick(),
+  toggleTheme: () => toggleTheme(),
+  toggleLang: () => toggleLang(),
+  openAboutSheet: () => openAboutSheet(),
+  startAudit: () => startAudit(),
+  runPrivacyAuditUi: () => runPrivacyAuditUi(),
+  exportPrivacyEvidenceUi: () => exportPrivacyEvidenceUi(),
+  pickAndInspectFile: () => pickAndInspectFile(),
+  toggleGuardMode: () => toggleGuardMode(),
+  startSfcFromTab: () => startSfcFromTab(),
+  confirmDismsfcRepair: () => confirmDismsfcRepair(),
+  openSafeReliefWizard: () => openSafeReliefWizard(),
+  closeSheet: () => closeSheet(),
+  sheetBackdrop: (el, ev) => { if (ev.target === el) closeSheet(); },
+  switchTab: (el, ev, arg) => switchTab(arg),
+  inspectFromGuardAlert: (el, ev, arg) => inspectFromGuardAlert(Number(arg)),
+  terminateGuardAlert: (el, ev, arg) => terminateGuardAlert(Number(arg)),
+  ignoreGuardAlert: (el, ev, arg) => ignoreGuardAlert(Number(arg)),
+  confirmRollbackByIndex: (el, ev, arg) => confirmRollbackByIndex(Number(arg)),
+  toggleOpen: (el) => el.classList.toggle("open"),
+  stop: () => "stop",
+  uninstallFromWizard: (el, ev, arg) => { closeSheet(); openUninstallHelper(arg); },
+  healthAction: (el, ev, arg) => { const f = healthActionRegistry[arg]; if (f) f(); },
+  disableService: (el, ev, arg) => { confirmDisableService(serviceActionRegistry[arg]); return "stop"; },
+  openUninstallHelper: (el, ev, arg) => openUninstallHelper(arg),
+  expandAllLeaves: (el, ev, arg) => expandAllLeaves(arg, el),
+  openLink: (el, ev, arg) => openOfficialLink(arg),
+};
+function dispatchUiEvent(ev, attr, table) {
+  for (let el = ev.target; el && el !== document; el = el.parentElement) {
+    const name = el.getAttribute && el.getAttribute(attr);
+    if (!name) continue;
+    const fn = table[name];
+    if (!fn) continue;
+    if (fn(el, ev, el.getAttribute("data-arg")) === "stop") break;
+  }
+}
+document.addEventListener("click", ev => dispatchUiEvent(ev, "data-act", UI_ACTIONS));
+
 function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 let toastTimer = null;
 function toast(msg) {
@@ -738,7 +781,7 @@ function updateAdminTag() {
   tag.className = isAdminEnv ? "tag tag-green" : "tag";
   tag.style.cursor = isAdminEnv ? "default" : "pointer";
   tag.title = isAdminEnv
-    ? (lang === "zh" ? "当前为管理员模式：可执行单项服务禁用、修复与回滚" : "Administrator mode: surgical service actions & rollback enabled")
+    ? (lang === "zh" ? "当前为管理员模式：可执行单项服务禁用、修复与回滚" : "Administrator mode: single-item service changes, fixes and rollback are available")
     : (lang === "zh" ? "点击通过 Windows 官方 UAC 切换为管理员模式（执行禁用服务、修复或回滚时需要）" : "Click to elevate via official Windows UAC when you need to disable services or rollback");
 }
 
@@ -791,8 +834,8 @@ function switchTab(tab) {
 function updatePrivacyTabText() {
   document.getElementById("privTitle").textContent = lang === "zh" ? "摄像头与麦克风深度隐私审计" : "Deep Camera & Microphone Privacy Audit";
   document.getElementById("privDesc").innerHTML = lang === "zh"
-    ? "纯只读穿透检查 4 层系统证据：实时硬件调用与静默预授权异常、第三方虚拟摄像头滤镜、隐私核心服务（<code>camsvc / FrameServer</code>）健康度，支持一键导出带 SHA-256 与时间戳的桌面留证文件。"
-    : "Read-only 4-layer privacy audit: live camera/mic access & stealth consent anomalies, DirectShow virtual cameras, and <code>camsvc / FrameServer</code> health — with 1-click SHA-256 evidence JSON export.";
+    ? "只读检查四项：摄像头/麦克风的授权与最近访问记录、DirectShow 虚拟摄像头、隐私相关服务（<code>camsvc / FrameServer</code>）的运行状态，可导出带 SHA-256 与时间戳的留证文件。"
+    : "Read-only check of four things: camera/microphone permissions and recent access records, DirectShow virtual cameras, and the status of the privacy services <code>camsvc / FrameServer</code>. Results can be exported as an evidence file with SHA-256 and a timestamp.";
   document.getElementById("privScanBtn").textContent = lang === "zh" ? "开始隐私审计" : "Run Privacy Audit";
   document.getElementById("privExportBtn").textContent = lang === "zh" ? "导出桌面留证报告 (.json)" : "Export Evidence JSON";
 }
@@ -808,7 +851,7 @@ function updateInspectTabText() {
 }
 
 function updateGuardTabText() {
-  document.getElementById("guardTitle").textContent = lang === "zh" ? "安装提醒轻量守卫" : "Opt-In Family Guard";
+  document.getElementById("guardTitle").textContent = lang === "zh" ? "安装提醒轻量守卫" : "Opt-In Install Guard";
   document.getElementById("guardDesc").innerHTML = lang === "zh"
     ? "<strong>默认完全关闭</strong>。开启后会在任务栏右下角显示托盘图标，此时点窗口 <code>×</code> 是最小化到托盘继续运行；关闭守卫后托盘图标消失，点 <code>×</code> 即完全退出。守卫只在用户态查看下载目录、桌面与新进程：发现“下载器式”安装程序，或文件名命中你在 <code>rules\\guard.tsv</code> 里自己添加的关键词时弹出提醒。它不拦截、不删除任何文件，装不装由你决定。"
     : "<strong>OFF by default (no background process)</strong>. When enabled, shows a System Tray icon and closing the window minimizes to tray. Turning Guard OFF removes the tray icon so closing exits cleanly. User-mode only: it reminds you when a downloader-style installer, or a file name matching a keyword you added in <code>rules\\guard.tsv</code>, appears. It does not block or delete anything.";
@@ -861,7 +904,7 @@ async function runPrivacyAuditUi() {
           </div>
           <div class="row-sub">${lang === "zh" ? "签名：" : "Signer: "}${esc(e.signer || (lang === "zh" ? "未读取到签名" : "Unsigned"))}</div>
           ${e.exe_path ? `<div class="mono">${esc(e.exe_path)}</div>` : ""}
-          ${e.suspicious_note ? `<div class="why-note" style="color:var(--orange);">⚠️ ${esc(e.suspicious_note)}</div>` : ""}
+          ${(lang === "zh" ? e.note : (e.note_en || e.note)) ? `<div class="why-note">ℹ ${esc(lang === "zh" ? e.note : (e.note_en || e.note))}</div>` : ""}
         </div>
       `).join("") + `</div>`;
     }
@@ -932,8 +975,8 @@ async function toggleGuardMode() {
     guardEnabled = await invoke("set_guard_enabled", { enabled: !guardEnabled });
     updateGuardTabText();
     toast(guardEnabled
-      ? (lang === "zh" ? "已开启安装提醒守卫（纯用户态，不装驱动；关闭守卫前会驻留托盘）。" : "Family Guard enabled (user-mode, no drivers).")
-      : (lang === "zh" ? "已关闭轻守卫，后台巡检线程已释放。" : "Family Guard turned off."));
+      ? (lang === "zh" ? "已开启安装提醒守卫（纯用户态，不装驱动；关闭守卫前会驻留托盘）。" : "Install Guard enabled (user mode, no drivers; the tray icon stays until you turn it off).")
+      : (lang === "zh" ? "已关闭轻守卫，后台巡检线程已释放。" : "Install Guard turned off; its background check has stopped."));
   } catch (e) {
     toast(String(e));
   }
@@ -952,9 +995,9 @@ function renderGuardAlerts() {
         <div class="row-main">
           <div><strong>🛡️ ${esc(a.matched_rule)}</strong> <span class="tag tag-orange">${esc(a.name)}</span></div>
           <div style="display:flex;gap:6px;flex-shrink:0;">
-            ${a.file_path ? `<button class="act-btn" onclick="inspectFromGuardAlert(${idx})">${lang === "zh" ? "透视此文件" : "Inspect"}</button>` : ""}
-            ${a.pid ? `<button class="act-btn danger" onclick="terminateGuardAlert(${idx})">${lang === "zh" ? "中止进程" : "Terminate"}</button>` : ""}
-            <button class="act-btn" onclick="ignoreGuardAlert(${idx})">${lang === "zh" ? "本次放行" : "Allow"}</button>
+            ${a.file_path ? `<button class="act-btn" data-act="inspectFromGuardAlert" data-arg="${idx}">${lang === "zh" ? "透视此文件" : "Inspect"}</button>` : ""}
+            ${a.pid ? `<button class="act-btn danger" data-act="terminateGuardAlert" data-arg="${idx}">${lang === "zh" ? "中止进程" : "Terminate"}</button>` : ""}
+            <button class="act-btn" data-act="ignoreGuardAlert" data-arg="${idx}">${lang === "zh" ? "本次放行" : "Allow"}</button>
           </div>
         </div>
         <div class="row-sub" style="color:var(--text);">${esc(lang === "zh" ? a.reason_zh : a.reason_en)}</div>
@@ -1017,7 +1060,7 @@ function updateSfcTabText() {
 function renderBackupsTab() {
   document.getElementById("bkPageTitle").textContent = lang === "zh" ? "历史备份与一键回滚" : "Backups & One-Click Rollback";
   document.getElementById("bkPageDesc").innerHTML = lang === "zh"
-    ? "WinPrism 每次执行服务禁用或系统修复前，都会自动在 <code>%LOCALAPPDATA%\\WinPrism\\backups</code> 导出原生 <code>.reg</code> 注册表备份。你可以在这里随时选中任意一次操作精确回滚。"
+    ? "WinPrism 每次执行服务禁用或系统修复前，都会自动在 <code>%LOCALAPPDATA%\\WinPrism\\backups</code> 导出原生 <code>.reg</code> 注册表备份。你可以在这里选中任意一次操作回滚。"
     : "Before every modification, WinPrism exports native <code>.reg</code> backups under <code>%LOCALAPPDATA%\\WinPrism\\backups</code>. Restore any session below.";
   const list = (state && state.backups) ? state.backups : envBackups;
   const cntEl = document.getElementById("navBackupCount");
@@ -1037,7 +1080,7 @@ function renderBackupsTab() {
             <div class="mono">${esc(b.path)}</div>
           </div>
         </div>
-        <button class="act-btn" onclick="confirmRollbackByIndex(${i})">${lang === "zh" ? "回滚此备份" : "Rollback"}</button>
+        <button class="act-btn" data-act="confirmRollbackByIndex" data-arg="${i}">${lang === "zh" ? "回滚此备份" : "Rollback"}</button>
       </div>
     </div>
   `).join("") + `</div>`;
@@ -1049,7 +1092,7 @@ function confirmRollbackByIndex(idx) {
   if (!b) return;
   openSheet(
     lang === "zh" ? `回滚备份：${b.action || b.name}` : `Rollback: ${b.action || b.name}`,
-    lang === "zh" ? "将把该备份目录中的 .reg 文件重新导回注册表，精确恢复修改前的原始状态。" : "Imports .reg backups from this session to restore exact prior state.",
+    lang === "zh" ? "将把该备份目录中的 .reg 文件重新导回注册表，恢复为备份时记录的设置。" : "Imports the .reg files from this backup into the registry, restoring the settings recorded at backup time.",
     `reg import ${b.path}\\*.reg`,
     async () => {
       try {
@@ -1120,7 +1163,7 @@ function renderSfcResult() {
           ? (lang === "zh" ? "✅ sfc 未发现系统核心文件完整性问题" : "✅ sfc Found No Integrity Violations")
           : (lang === "zh" ? "SFC 校验已完成" : "SFC Verification Finished"));
     const repairBtn = r.has_violations
-      ? `<div style="margin-top:12px;"><button class="primary-btn" style="padding:8px 18px;font-size:13px;" onclick="confirmDismsfcRepair()">${lang === "zh" ? "使用微软官方 DISM + SFC 恢复原版" : "Repair via Official DISM + SFC"}</button></div>`
+      ? `<div style="margin-top:12px;"><button class="primary-btn" style="padding:8px 18px;font-size:13px;" data-act="confirmDismsfcRepair">${lang === "zh" ? "使用微软官方 DISM + SFC 恢复原版" : "Repair via Official DISM + SFC"}</button></div>`
       : "";
     resBox.innerHTML = `<div class="row-title">${title}</div><div class="row-sub" style="color:var(--text);margin-top:6px;">${esc(verdict)}</div>${r.detail ? `<div class="mono" style="margin-top:8px;white-space:pre-wrap;">${esc(r.detail)}</div>` : ""}${repairBtn}`;
   } else {
@@ -1245,7 +1288,7 @@ async function startAudit() {
     if (checkedApp) {
       const stillThere = state.report.groups.find(g => g.display_name === checkedApp);
       if (!stillThere) {
-        toast(lang === "zh" ? `复查完成：未发现「${checkedApp}」的残留服务或自启项。` : `Verified: 0 remnants found for ${checkedApp}.`);
+        toast(lang === "zh" ? `复查完成：未发现「${checkedApp}」的残留服务或自启项。` : `Rescan finished: no remaining services or startup entries found for ${checkedApp}.`);
       } else {
         toast(lang === "zh" ? `复查提示：「${checkedApp}」仍有 ${stillThere.changes.length} 项记录残留，已列出供查看。` : `Notice: ${stillThere.changes.length} item(s) still remain for ${checkedApp}.`);
       }
@@ -1281,7 +1324,7 @@ function renderResults() {
   let healthRows = "";
   if (anomalies.length === 0) {
     const allDetails = r.health_checks.map(h => `<div class="leaf-box"><strong>✓ ${esc(h.title)}</strong><div class="row-sub">${esc(h.summary)}</div></div>`).join("");
-    healthRows = `<div class="ios-row clickable" onclick="this.classList.toggle('open')">
+    healthRows = `<div class="ios-row clickable" data-act="toggleOpen">
       <div class="row-main">
         <div class="row-left"><span class="dot dot-green"></span><div><div class="row-title">${t("allHealthy")}</div><div class="row-sub">${t("allHealthySub")}</div></div></div>
         <div class="row-right"><span class="tag tag-green">10/10</span><span class="chevron">›</span></div>
@@ -1309,12 +1352,12 @@ function renderResults() {
   // 3. Protected group (folded into 1 calm line by default; non-clickable if 0)
   const protInner = protectedGroups.map((g, idx) => renderGroupRow(g, "pr-" + idx)).join("");
   const protectedBlock = protectedGroups.length > 0
-    ? `<div class="ios-row clickable" id="prot-row" onclick="this.classList.toggle('open')">
+    ? `<div class="ios-row clickable" id="prot-row" data-act="toggleOpen">
         <div class="row-main">
           <div class="row-left"><span class="dot dot-purple"></span><div><div class="row-title">${L[lang].protectedTitle(protectedGroups.length)}</div><div class="row-sub">${t("protectedSub")}</div></div></div>
           <div class="row-right"><span class="chevron">›</span></div>
         </div>
-        <div class="row-detail" onclick="event.stopPropagation()" style="padding-top:8px;">
+        <div class="row-detail" data-act="stop" style="padding-top:8px;">
           <div class="ios-group">${protInner}</div>
         </div>
       </div>`
@@ -1323,13 +1366,13 @@ function renderResults() {
   const remnantBanner = pendingRemnantCheckApp
     ? `<div class="post-uninstall-bar">
          <div><strong>${lang === "zh" ? "已启动官方卸载程序：" : "Uninstaller launched: "}</strong>${esc(pendingRemnantCheckApp)} — ${lang === "zh" ? "卸载完成后点右侧按钮一键复查残留" : "Click to verify remnants after uninstall completes"}</div>
-         <button class="primary-btn" style="padding:7px 14px;font-size:12px;" onclick="startAudit()">${lang === "zh" ? "卸载后复查残留" : "Verify Remnants"}</button>
+         <button class="primary-btn" style="padding:7px 14px;font-size:12px;" data-act="startAudit">${lang === "zh" ? "卸载后复查残留" : "Verify Remnants"}</button>
        </div>`
     : "";
 
   const reliefPlan = buildSafeReliefPlan(bgApps);
   const reliefBtn = (reliefPlan.l1Services.length + reliefPlan.l1Startups.length + reliefPlan.l1Tasks.length > 0 || reliefPlan.l2Apps.length > 0)
-    ? `<button class="primary-btn" style="padding:8px 14px;font-size:12.5px;flex-shrink:0;" onclick="openSafeReliefWizard()">${lang === "zh" ? "后台项目管理向导" : "Background Items Wizard"}</button>`
+    ? `<button class="primary-btn" style="padding:8px 14px;font-size:12.5px;flex-shrink:0;" data-act="openSafeReliefWizard">${lang === "zh" ? "后台项目管理向导" : "Background Items Wizard"}</button>`
     : "";
 
   root.innerHTML = `
@@ -1345,7 +1388,7 @@ function renderResults() {
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;margin-top:4px;">
         ${reliefBtn}
-        <button class="ghost-btn" id="rescanBtn" onclick="startAudit()">${t("rescan")}</button>
+        <button class="ghost-btn" id="rescanBtn" data-act="startAudit">${t("rescan")}</button>
       </div>
     </div>
 
@@ -1466,7 +1509,7 @@ function openSafeReliefWizard() {
         : "WinPrism only opens the uninstaller the program registered itself:"}</div>
       ${plan.l2Apps.map(a => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;">
         <span style="font-size:12.5px;">${esc(a.name)}</span>
-        <button class="act-btn danger" onclick="closeSheet();openUninstallHelper('${a.regKeyId}')">${lang === "zh" ? "打开官方卸载程序" : "Open Official Uninstaller"}</button>
+        <button class="act-btn danger" data-act="uninstallFromWizard" data-arg="${esc(a.regKeyId)}">${lang === "zh" ? "打开官方卸载程序" : "Open Official Uninstaller"}</button>
       </div>`).join("")}
     </div>`;
   }
@@ -1482,7 +1525,7 @@ function openSafeReliefWizard() {
     lang === "zh" ? "后台项目管理向导" : "Background Items Wizard",
     lang === "zh"
       ? "所有勾选的 L1 操作都会先写入带 manifest.json 的本地备份，之后可在左侧「备份回滚」里恢复。"
-      : "Conservative & reversible: all checked L1 actions create a local backup with 1-click rollback in the Backups tab.",
+      : "Every checked L1 action is first saved to a local backup (with manifest.json) and can be restored later in the Backups tab.",
     "",
     totalL1 > 0 ? async () => {
       const services = Array.from(document.querySelectorAll(".sr-svc:checked")).map(el => plan.l1Services[Number(el.dataset.idx)].svc);
@@ -1515,7 +1558,7 @@ function openSafeReliefWizard() {
     {
       requiresAdmin: needsAdmin,
       guideHtml: html,
-      confirmLabel: totalL1 > 0 ? (lang === "zh" ? "执行已勾选 L1 减负（自动备份）" : "Apply Checked L1 Relief (Auto-Backup)") : (lang === "zh" ? "知道了" : "Done"),
+      confirmLabel: totalL1 > 0 ? (lang === "zh" ? "执行已勾选 L1 减负（自动备份）" : "Disable Checked L1 Items (Backup First)") : (lang === "zh" ? "知道了" : "Done"),
       cancelLabel: lang === "zh" ? "取消" : "Cancel"
     }
   );
@@ -1532,22 +1575,22 @@ function buildSurgicalHealthButton(h) {
   if (h.id === "screensaver_appinit" && evText.includes("屏保")) {
     const desc = lang === "zh"
       ? "本次仅备份并清除 HKCU\\Control Panel\\Desktop\\SCRNSAVE.EXE，不改动其他系统设置。"
-      : "Backs up and removes ONLY HKCU\\Control Panel\\Desktop\\SCRNSAVE.EXE without touching other settings.";
+      : "Backs up, then removes only HKCU\\Control Panel\\Desktop\\SCRNSAVE.EXE. Other settings are not changed.";
     healthActionRegistry[key] = () => confirmSurgical("clear_screensaver", h.title, desc, "reg export ... && reg delete HKCU\\Control Panel\\Desktop /v SCRNSAVE.EXE /f", false);
-    return `<button class="act-btn" onclick="healthActionRegistry['${key}']()">${t("fixItem")}</button>`;
+    return `<button class="act-btn" data-act="healthAction" data-arg="${esc(key)}">${t("fixItem")}</button>`;
   }
   if (h.id === "winlogon" && evText.includes("Shell =")) {
     const desc = lang === "zh"
       ? "本次仅备份并将 Winlogon\\Shell 恢复为系统默认 explorer.exe。"
-      : "Backs up and restores ONLY Winlogon\\Shell back to default explorer.exe.";
+      : "Backs up, then restores only Winlogon\\Shell to the default explorer.exe.";
     healthActionRegistry[key] = () => confirmSurgical("restore_winlogon", h.title, desc, "reg export ... && reg add ...\\Winlogon /v Shell /d explorer.exe /f", true);
-    return `<button class="act-btn" onclick="healthActionRegistry['${key}']()">${t("fixItem")}</button>`;
+    return `<button class="act-btn" data-act="healthAction" data-arg="${esc(key)}">${t("fixItem")}</button>`;
   }
   if (h.id === "smtc_audio" || h.id === "win_update_core") {
     const firstSvc = (h.evidence && h.evidence[0]) ? h.evidence[0].split(" ")[0] : "";
     if (firstSvc) {
       healthActionRegistry[key] = () => confirmRestoreService(firstSvc);
-      return `<button class="act-btn" onclick="healthActionRegistry['${key}']()">${lang === "zh" ? "仅恢复 " + esc(firstSvc) : "Restore " + esc(firstSvc)}</button>`;
+      return `<button class="act-btn" data-act="healthAction" data-arg="${esc(key)}">${lang === "zh" ? "仅恢复 " + esc(firstSvc) : "Restore " + esc(firstSvc)}</button>`;
     }
   }
   return "";
@@ -1567,20 +1610,20 @@ function renderLeafHtml(c, g) {
       const svcName = c.location.split("\\").pop();
       const skey = "sv-" + (++actionSeq);
       serviceActionRegistry[skey] = svcName;
-      btn = `<button class="act-btn danger" onclick="event.stopPropagation();confirmDisableService(serviceActionRegistry['${skey}'])">${t("disableSvc")}</button>`;
+      btn = `<button class="act-btn danger" data-act="disableService" data-arg="${esc(skey)}">${t("disableSvc")}</button>`;
     }
   } else if (c.category === "KernelDriver") {
     whyNoBtn = lang === "zh"
-      ? "🛡 安全保护：Ring 0 内核驱动直接禁用极易引发蓝屏或无法开机，WinPrism 禁止强行禁用；如需移除请走官方卸载器或在安全模式下清理。"
-      : "🛡 Safety guard: Disabling Ring 0 kernel drivers directly can cause BSOD; remove via official uninstaller or Windows Safe Mode.";
+      ? "🛡 安全保护：直接禁用 Ring 0 内核驱动可能导致蓝屏或无法开机，WinPrism 不提供此操作；如需移除，请使用该软件的官方卸载程序。"
+      : "🛡 Safety guard: disabling a Ring 0 kernel driver directly can cause a blue screen or stop Windows from starting, so WinPrism does not offer it. To remove it, use the program's official uninstaller.";
   } else if (g.section === "DriversAndSecurity" || g.advice === "PreserveByDefault") {
     whyNoBtn = lang === "zh"
       ? "🛡 默认保护项：为避免影响硬件功能或您主动配置的本地策略，默认不提供修改按钮。"
       : "🛡 Protected by default to avoid breaking hardware or intentional local policies.";
   } else if (c.category === "Startup" || c.category === "ScheduledTask" || c.category === "FileAssociation" || c.category === "ContextMenu") {
     whyNoBtn = lang === "zh"
-      ? "ℹ 只读透视项：如需完整清理该软件的自启、计划任务与关联，推荐使用上方「安全卸载助手」由官方卸载器一并移除，避免留下注册表死残留。"
-      : "ℹ Read-only insight: Use Uninstall Helper above to cleanly remove startups, tasks & associations without leaving dead remnants.";
+      ? "ℹ 只读项：此项不单独修改。如要移除该软件，可用上方「卸载助手」打开它的官方卸载程序，卸载后点「卸载后复查残留」。"
+      : "ℹ Read-only item: not changed on its own here. To remove the program, open its official uninstaller with Uninstall Helper above, then use Verify Remnants.";
   }
   const catLabel = (L[lang].cat && L[lang].cat[c.category]) || c.category;
   const stLabel = (L[lang].st && L[lang].st[c.state]) || c.state;
@@ -1639,22 +1682,22 @@ function renderGroupRow(g, id) {
   const canUninstall = (g.section === "BackgroundApps" || g.section === "NeedsReview") && (g.quiet_uninstall_string || g.uninstall_string);
   const uninstallBar = canUninstall
     ? `<div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-         <button class="act-btn" onclick="openUninstallHelper('${id}')">${t("uninstallHelper")}</button>
+         <button class="act-btn" data-act="openUninstallHelper" data-arg="${esc(id)}">${t("uninstallHelper")}</button>
          ${g.quiet_uninstall_string ? `<span class="tag tag-green">${lang === "zh" ? "支持静默卸载" : "Silent Uninstall Ready"}</span>` : ""}
        </div>`
     : "";
 
   const leaves = g.changes.slice(0, 12).map(c => renderLeafHtml(c, g)).join("");
   const more = g.changes.length > 12
-    ? `<div id="${id}-more"></div><button class="ghost-btn" style="margin-top:8px;" onclick="expandAllLeaves('${id}', this)">${L[lang].moreFolded(g.changes.length - 12)} (${lang === "zh" ? "展开全部" : "Expand all"})</button>`
+    ? `<div id="${id}-more"></div><button class="ghost-btn" style="margin-top:8px;" data-act="expandAllLeaves" data-arg="${esc(id)}">${L[lang].moreFolded(g.changes.length - 12)} (${lang === "zh" ? "展开全部" : "Expand all"})</button>`
     : "";
 
-  return `<div class="ios-row clickable" id="${id}" onclick="this.classList.toggle('open')">
+  return `<div class="ios-row clickable" id="${id}" data-act="toggleOpen">
     <div class="row-main">
       <div class="row-left"><span class="dot ${dotCls}"></span><div class="row-title">${esc(g.display_name)}</div></div>
       <div class="row-right">${pills}<span class="chevron">›</span></div>
     </div>
-    <div class="row-detail" onclick="event.stopPropagation()">
+    <div class="row-detail" data-act="stop">
       <div class="row-sub" style="color:var(--text);">${esc(g.plain_summary)}</div>
       ${uninstallBar}
       <div class="mono" style="margin-top:8px;">Signer: ${esc(g.publisher || "—")} · Root: ${esc(g.install_root || "—")}</div>
@@ -1726,7 +1769,7 @@ function openUninstallHelper(groupId) {
   const hasNormal = !!g.uninstall_string;
   const primaryCmd = hasQuiet ? g.quiet_uninstall_string : g.uninstall_string;
 
-  const title = lang === "zh" ? `安全卸载助手：${g.display_name}` : `Uninstall Helper: ${g.display_name}`;
+  const title = lang === "zh" ? `卸载助手：${g.display_name}` : `Uninstall Helper: ${g.display_name}`;
   const desc = hasQuiet
     ? (lang === "zh"
         ? "检测到该软件自己注册了官方静默卸载命令（QuietUninstallString），可不显示卸载界面直接完成卸载。卸载后请点击“重新体检”核对结果。"
@@ -1887,44 +1930,6 @@ function openVerifyOsSheet() {
   );
 }
 
-let selectedBackupIdx = 0;
-function selectBackupIdx(idx) {
-  selectedBackupIdx = idx;
-  const b = state.backups[idx];
-  if (b) {
-    document.getElementById("sheetTitle").textContent = lang === "zh" ? `回滚备份：${b.action || b.name}` : `Rollback: ${b.action || b.name}`;
-    document.getElementById("sheetCmd").textContent = `reg import ${b.path}\\*.reg`;
-  }
-}
-
-function openBackupsSheet() {
-  if (!state.backups.length) {
-    toast(lang === "zh" ? "暂无历史备份（WinPrism 尚未修改过你的系统）。" : "No backups yet — system untouched.");
-    return;
-  }
-  selectedBackupIdx = 0;
-  const first = state.backups[0];
-  const listHtml = `<div class="guide-box"><strong>${lang === "zh" ? `选择要恢复的历史备份（共 ${state.backups.length} 条）：` : `Select a backup to restore (${state.backups.length}):`}</strong>`
-    + state.backups.slice(0, 8).map((b, i) =>
-        `<label class="backup-opt"><input type="radio" name="bkPick" ${i === 0 ? "checked" : ""} onchange="selectBackupIdx(${i})"><span><code>${esc(b.name)}</code> · ${esc(b.action || "backup")}</span></label>`
-      ).join("")
-    + `</div>`;
-  openSheet(
-    lang === "zh" ? `回滚备份：${first.action || first.name}` : `Rollback: ${first.action || first.name}`,
-    lang === "zh" ? "将把选中备份目录中的 .reg 文件导回注册表，精确恢复修改前的原始状态。" : "Imports .reg backups from the selected session to restore exact prior state.",
-    `reg import ${first.path}\\*.reg`,
-    async () => {
-      const chosen = state.backups[selectedBackupIdx] || first;
-      try {
-        const r = await invoke("rollback_session", { dir: chosen.path });
-        toast(r.message);
-        if (r.ok) await startAudit();
-      } catch (e) { toast(String(e)); }
-    },
-    { requiresAdmin: true, guideHtml: listHtml }
-  );
-}
-
 async function openOfficialLink(url) {
   try {
     await invoke("open_url", { url });
@@ -1974,9 +1979,9 @@ function openAboutSheet() {
       : "Author: Ming Qi (Chim1394) · Copyright © 2026 · Open-source GPLv3 · no autostart, no services · offline except a manual update check."}</div>
     <div style="font-size:12px;color:var(--secondary);margin-bottom:8px;">OS: ${esc(osVersionEnv || "Windows")}</div>
     <div class="about-links">
-      <button class="act-btn" onclick="openOfficialLink('https://github.com/Chim1394/WinPrism')">${lang === "zh" ? "GitHub 开源仓库" : "GitHub Repository"}</button>
-      <button class="act-btn" onclick="openOfficialLink('https://ashhub.cn/winprism/')">${lang === "zh" ? "国内高速镜像 (ashhub.cn)" : "China Mirror (ashhub.cn)"}</button>
-      <button class="act-btn" onclick="openOfficialLink('https://ashhub.app/winprism/')">${lang === "zh" ? "海外官网 (ashhub.app)" : "Official Site (ashhub.app)"}</button>
+      <button class="act-btn" data-act="openLink" data-arg="https://github.com/Chim1394/WinPrism">${lang === "zh" ? "GitHub 开源仓库" : "GitHub Repository"}</button>
+      <button class="act-btn" data-act="openLink" data-arg="https://ashhub.cn/winprism/">${lang === "zh" ? "国内高速镜像 (ashhub.cn)" : "China Mirror (ashhub.cn)"}</button>
+      <button class="act-btn" data-act="openLink" data-arg="https://ashhub.app/winprism/">${lang === "zh" ? "海外官网 (ashhub.app)" : "Official Site (ashhub.app)"}</button>
     </div>
   </div>`;
   openSheet(
