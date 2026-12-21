@@ -123,9 +123,9 @@ cargo build --release --workspace
 
 ## 开发说明 / How this was built
 
-本项目的代码由作者借助 AI 编码助手完成：v0.1.0 及之前使用 Google Gemini 4 Neon，v0.1.1 起使用 Anthropic Claude。作者负责需求、取舍、测试与发布，并对项目内容负责。
+本项目由作者主导设计与维护，开发过程中曾借助 AI 编码助手（包括 Google Gemini 与 Anthropic Claude）辅助编写与校对；需求、架构取舍、审查、测试与发布均由作者完成并对项目内容负责。
 
-The code was written by the author with AI coding assistants: Google Gemini 4 Neon up to v0.1.0, and Anthropic Claude from v0.1.1 on. The author sets the requirements, makes the decisions, tests and releases, and is responsible for the project.
+Designed and maintained by the author, with AI coding assistants (including Google Gemini and Anthropic Claude) used to assist with coding and review during development. All requirements, design decisions, reviews, testing and releases are handled by the author, who takes full responsibility for the project.
 
 ## 支持这个项目 / Support
 
